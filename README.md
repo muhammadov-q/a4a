@@ -295,7 +295,7 @@ Tool candidates are counted at three levels of granularity:
 | medium | one operation on an object: build it, read its properties, call one method, or one family of operators | 19,144 | 59 | 2,451 (13%) |
 | high | one documented example that uses two or more things of the API | 1,814 | 2 | all, by definition |
 
-Read on 15 November 2026: 97 of 100 repositories scanned, 1,248,695 lines of code. Three are monorepos where no package was found. 19 repositories have no documentation example that uses their API in a way the scan can read. The table per repository is in `out/corpus/static.md`.
+Read on 15 November 2026: 97 of 100 repositories scanned, 1,287,018 lines of code (counted again on 4 December 2026, at the same commits, with the packages that `attrs` and `pytest` re-export). Three are monorepos where no package was found. 19 repositories have no documentation example that uses their API in a way the scan can read. The table per repository is in `out/corpus/static.md`.
 
 What these numbers are and are not:
 
@@ -361,14 +361,14 @@ Read on 15 November 2026, 97 repositories:
 
 | Step | Number |
 | --- | --- |
-| Documentation examples that show a value | 3,023 |
+| Documentation examples that show a value | 3,047 |
 | Verified by two sandboxed runs and the documented value | 1,545, in 35 repositories |
 | of these, use the public API at least once | 1,204, in 27 repositories |
 | Chosen for a question (at most 40 per repository, no class or function defined in the example) | 348 |
 | Request written and passing the wording checks | 329 |
 | **Kept: solvable from the request** | **165, in 21 repositories** |
 
-- The examples that were not verified: 934 raised an error (needs earlier context, the network or a file), 320 gave an object, not a plain value, 161 gave something else than the documentation shows, 37 took longer than 5 s, 26 gave two different results.
+- The examples that were not verified: 958 raised an error (needs earlier context, the network or a file), 320 gave an object, not a plain value, 161 gave something else than the documentation shows, 37 took longer than 5 s, 26 gave two different results.
 - By the number of API elements a kept question's example uses, which is how many tools a solution needs: 1: 75, 2: 41, 3: 13, 4: 12, 5: 10, 6: 4, 7: 3, 8: 3, 10: 2, 13: 2.
 - Most verified examples come from few libraries: more-itertools 342, networkx 259, packaging 231, python-dateutil 175. Libraries whose examples need the network (requests, huggingface-hub) or whose documentation is not in the repository give almost none.
 - The solvability check is strict and drops about half of the written requests. It was not yet looked at whether a dropped request was unclear or the solver model too weak.
@@ -385,16 +385,16 @@ This needs no model and no sandbox. It reads the saved scans and exercises, coun
 | Kind of source | Lines | Examples | Verified | Yield | Verified per 1,000 lines | Repositories with one or more | Median per 1,000 lines in those |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Documentation files | 629,194 | 1,026 | 375 | 37% | 0.60 | 17 | 4.00 |
-| Docstrings | 206,099 | 1,997 | 1,170 | 59% | 5.68 | 27 | 5.11 |
-| All, against lines of code | 1,248,695 | | 1,545 | | 1.24 | 35 | 1.47 |
+| Docstrings | 212,330 | 2,021 | 1,170 | 58% | 5.51 | 27 | 5.11 |
+| All, against lines of code | 1,287,018 | | 1,545 | | 1.20 | 35 | 1.41 |
 
-- **Docstrings are about ten times as dense as documentation files:** 5.68 against 0.60 verified exercises per 1,000 lines. More of their examples also survive the check (59% against 37%).
+- **Docstrings are about nine times as dense as documentation files:** 5.51 against 0.60 verified exercises per 1,000 lines. More of their examples also survive the check (58% against 37%).
 - **Most repositories give nothing.** Of 97, 38 have no example that could become an exercise, 23 have examples but none is verified, and 35 give at least one. The five repositories with the most hold 74% of all verified exercises, the ten with the most hold 90%.
 - **The exercises cover 3% of the public API.** 519 of 17,362 functions, methods and properties are used by at least one verified exercise. The documentation uses 2,150 of them (12.4%) at all, so the verified exercises reach about a quarter of what the documentation shows. In the median repository that has exercises, coverage is 2.0%; the highest are `more-itertools` (83%) and `packaging` (55%).
 - **The exercises repeat the same few elements.** In the median repository with exercises, 47% of them use the single most used element.
-- **Size explains little.** The rank correlation between a repository's number of verified exercises and its size is 0.27 for lines of code, 0.29 for lines of documentation files, 0.40 for lines of docstrings and 0.26 for the number of API elements.
+- **Size explains little.** The rank correlation between a repository's number of verified exercises and its size is 0.31 for lines of code, 0.29 for lines of documentation files, 0.46 for lines of docstrings and 0.26 for the number of API elements.
 
-Limits. Which elements an exercise uses comes from the static usage scan, which misses a method called on a value whose class it cannot tell; 456 of the 1,545 exercises use nothing the scan can name. At most 400 examples of a repository are read, so the repositories at that limit are lower bounds (the report names them). A package that only re-exports another one has few lines here (`attrs` 79, `pytest` 193), so its number per 1,000 lines of code says little. `setuptools` is left out of the yield because its examples were not run.
+Limits. Which elements an exercise uses comes from the static usage scan, which misses a method called on a value whose class it cannot tell; 456 of the 1,545 exercises use nothing the scan can name. At most 400 examples of a repository are read, so the repositories at that limit are lower bounds (the report names them). A package that only re-exports another one is counted together with the package that defines its public API (`attrs` with `attr`, `pytest` with `_pytest`): their lines, docstrings and docstring examples. `corpus-scan` records these in `also_counted`. `setuptools` is left out of the yield because its examples were not run.
 
 ### Does a target help when a model writes the examples?
 

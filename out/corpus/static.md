@@ -4,8 +4,8 @@
 
 | | Total | Median per repository |
 | --- | --- | --- |
-| Python files in the package | 6,056 | 15 |
-| Lines of code (not blank) | 1,248,695 | 4387 |
+| Python files in the package | 6,147 | 16 |
+| Lines of code (not blank) | 1,287,018 | 4710 |
 | Public functions, methods and properties | 17,362 | 54 |
 | Classes with public members | 2,539 | 7 |
 | Documentation examples that use the API | 4,871 | 7 |
@@ -38,11 +38,11 @@
 | `click` | `e38188e` | 17 | 10,398 | 240 | 34 | 18 | 240 | 268 | 9 |
 | `anyio` | `4d53ea1` | 46 | 13,370 | 411 | 60 | 4 | 411 | 444 | 0 |
 | `annotated-types` | `96eef3c` | 2 | 418 | 1 | 0 | 0 | 1 | 1 | 0 |
-| `pytest` | `fc9a7ef` | 2 | 193 | 342 | 43 | 9 | 342 | 346 | 5 |
+| `pytest` | `fc9a7ef` | 80 | 33,414 | 342 | 43 | 9 | 342 | 346 | 5 |
 | `iniconfig` | `e0f1ee1` | 3 | 376 | 4 | 1 | 2 | 4 | 6 | 1 |
 | `typing-inspection` | `5bbf455` | 3 | 1,000 | 7 | 1 | 4 | 7 | 8 | 1 |
 | `h11` | `62c5068` | 22 | 4,529 | 11 | 1 | 6 | 11 | 8 | 4 |
-| `attrs` | `2a1fb86` | 6 | 79 | 47 | 2 | 36 | 47 | 49 | 31 |
+| `attrs` | `2a1fb86` | 19 | 5,181 | 47 | 2 | 36 | 47 | 49 | 31 |
 | `httpx` | `b5addb6` | 23 | 7,448 | 151 | 26 | 28 | 151 | 155 | 28 |
 | `httpcore` | `10a6582` | 31 | 6,085 | 101 | 21 | 17 | 101 | 123 | 12 |
 | `s3transfer` | `87ca003` | 16 | 7,579 | 268 | 63 | 0 | 268 | 315 | 0 |

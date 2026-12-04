@@ -1,11 +1,11 @@
 # Exercises from documentation examples
 
-97 repositories. 3,023 examples in their documentation show a value; 1,545 of them are verified: run twice in the library's own environment and sandbox, a plain JSON value both times, and the value the documentation shows. 35 repositories have at least one.
+97 repositories. 3,047 examples in their documentation show a value; 1,545 of them are verified: run twice in the library's own environment and sandbox, a plain JSON value both times, and the value the documentation shows. 35 repositories have at least one.
 
 | What happened to an example | Number |
 | --- | --- |
 | verified | 1,545 |
-| the code raised an error (also: needs earlier context, the network or a file) | 934 |
+| the code raised an error (also: needs earlier context, the network or a file) | 958 |
 | the result is an object, not a plain value | 320 |
 | the result is not what the documentation shows | 161 |
 | took longer than 5 s | 37 |
@@ -25,7 +25,7 @@
 | `zipp` | 39 | 36 | 0 | 3 | 0 |  |
 | `mcp` | 24 | 24 | 0 | 0 | 0 |  |
 | `jinja2` | 31 | 22 | 8 | 1 | 0 |  |
-| `attrs` | 90 | 21 | 17 | 40 | 12 |  |
+| `attrs` | 96 | 21 | 23 | 40 | 12 |  |
 | `huggingface-hub` | 400 | 13 | 347 | 15 | 25 |  |
 | `pyparsing` | 88 | 12 | 40 | 33 | 3 |  |
 | `requests` | 43 | 9 | 30 | 4 | 0 |  |
@@ -44,7 +44,7 @@
 | `jmespath` | 2 | 2 | 0 | 0 | 0 |  |
 | `fastapi` | 3 | 2 | 0 | 1 | 0 |  |
 | `pyasn1` | 15 | 2 | 13 | 0 | 0 |  |
-| `pytest` | 14 | 1 | 12 | 0 | 1 |  |
+| `pytest` | 32 | 1 | 30 | 0 | 1 |  |
 | `jsonschema` | 14 | 1 | 13 | 0 | 0 |  |
 | `tqdm` | 3 | 1 | 2 | 0 | 0 |  |
 | `oauthlib` | 32 | 1 | 15 | 1 | 15 |  |

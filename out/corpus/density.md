@@ -7,8 +7,8 @@
 | Kind of source | Lines | Examples | Verified | Yield | Verified per 1,000 lines | Repositories with one or more | Median per 1,000 lines in those |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Documentation files | 629,194 | 1,026 | 375 | 37% | 0.60 | 17 | 4.00 |
-| Docstrings | 206,099 | 1,997 | 1,170 | 59% | 5.68 | 27 | 5.11 |
-| All, against lines of code | 1,248,695 | | 1,545 | | 1.24 | 35 | 1.47 |
+| Docstrings | 212,330 | 2,021 | 1,170 | 58% | 5.51 | 27 | 5.11 |
+| All, against lines of code | 1,287,018 | | 1,545 | | 1.20 | 35 | 1.41 |
 
 Yield is verified exercises out of the examples that could become one. An example counts for the kind of source it was found in. Left out, because the examples were not run: `setuptools` (RuntimeError: the package has compiled code).
 
@@ -45,9 +45,9 @@ Spearman rank correlation with the number of verified exercises, over the reposi
 
 | Measure of size | Correlation |
 | --- | --- |
-| Lines of code | 0.27 |
+| Lines of code | 0.31 |
 | Lines of documentation files | 0.29 |
-| Lines of docstrings | 0.40 |
+| Lines of docstrings | 0.46 |
 | Public API elements | 0.26 |
 
 ## Per repository
@@ -66,7 +66,7 @@ Spearman rank correlation with the number of verified exercises, over the reposi
 | `zipp` | 539 | 375 | 202 | 39 | 36 | 0 | 36 | 66.79 | 3 | 31 | 11 | 10 | 32.3% |
 | `mcp` | 24,148 | 73,098 | 4,701 | 24 | 24 | 0 | 24 | 0.99 | 15 | 513 | 56 | 7 | 1.4% |
 | `jinja2` | 11,616 | 3,815 | 2,181 | 31 | 22 | 1 | 21 | 1.89 | 9 | 489 | 12 | 8 | 1.6% |
-| `attrs` | 79 | 4,264 | 0 | 90 | 21 | 21 | 0 | 265.82 | 1 | 47 | 36 | 8 | 17.0% |
+| `attrs` | 5,181 | 4,264 | 1,303 | 96 | 21 | 21 | 0 | 4.05 | 1 | 47 | 36 | 8 | 17.0% |
 | `huggingface-hub` | 69,275 | 15,196 | 18,113 | 400 | 13 | 0 | 13 | 0.19 | 2 | 747 | 184 | 10 | 1.3% |
 | `pyparsing` | 10,661 | 3,997 | 2,942 | 88 | 12 | 0 | 12 | 1.13 | 0 | 220 | 44 | 5 | 2.3% |
 | `requests` | 5,186 | 3,960 | 979 | 43 | 9 | 0 | 9 | 1.74 | 4 | 165 | 28 | 4 | 2.4% |
@@ -87,7 +87,7 @@ Spearman rank correlation with the number of verified exercises, over the reposi
 | `pydantic` | 24,385 | 19,014 | 5,103 | 2 | 2 | 0 | 2 | 0.08 | 0 | 234 | 28 | 0 | 0.0% |
 | `jsonschema` | 9,616 | 2,085 | 742 | 14 | 1 | 1 | 0 | 0.10 | 1 | 36 | 6 | 1 | 2.8% |
 | `oauthlib` | 10,367 | 3,359 | 4,355 | 32 | 1 | 0 | 1 | 0.10 | 1 | 327 | 14 | 1 | 0.3% |
-| `pytest` | 193 | 42,156 | 2 | 14 | 1 | 1 | 0 | 5.18 | 0 | 342 | 9 | 0 | 0.0% |
+| `pytest` | 33,414 | 42,156 | 4,930 | 32 | 1 | 1 | 0 | 0.03 | 0 | 342 | 9 | 0 | 0.0% |
 | `tqdm` | 4,025 | 2,646 | 773 | 3 | 1 | 0 | 1 | 0.25 | 0 | 109 | 17 | 0 | 0.0% |
 | `aiobotocore` | 7,500 | 4,746 | 323 | 0 | 0 | 0 | 0 | 0.00 | n/a | 149 | 2 | 0 | 0.0% |
 | `aiohappyeyeballs` | 476 | 410 | 86 | 0 | 0 | 0 | 0 | 0.00 | n/a | 4 | 0 | 0 | 0.0% |
