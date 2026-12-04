@@ -43,6 +43,7 @@ COMMANDS: dict[str, dict[str, tuple[str, str]]] = {
         "corpus-tasks": ("a4a.corpus.tasks", "a question in plain words for each verified example, in the format of run-model"),
         "corpus-benchmark": ("a4a.corpus.benchmark", "per repository: score a model on its questions without tools, with generated tools, and with one Python tool"),
         "corpus-variant": ("a4a.corpus.variant", "library questions with changed input values, so that a remembered answer no longer fits"),
+        "corpus-machine": ("a4a.corpus.machine", "library questions whose answer depends on the machine: a new run in another time zone, and names that read the machine"),
     },
     "Databases: a database -> exercises": {
         "db-fetch": ("a4a.databases.fetch", "download the approved databases and check each file against its SHA-256"),

@@ -3,7 +3,7 @@
 import json
 import sqlite3
 
-from a4a.corpus import benchmark
+from a4a.corpus import benchmark, machine
 from a4a.corpus.scan import scan_one
 from a4a.corpus.variant import bumped, changed_code, changed_text, changes_of, drafts_for, variant_of
 from a4a.databases import tasks as db_tasks
@@ -102,3 +102,46 @@ def test_the_memory_check_counts_old_answers_on_changed_questions(tmp_path, monk
     assert compare(questions, "m", "db1", "missing", ["none"])["none"]["missing"] == ["shop"]
     text = report(result, "m", "db1", "db1v1", "tasks-v1")
     assert "| No tools | 2 | 2 (100%) | 1 (50%) | 1 (50%) | 1 | 0 | 1 |" in text and "| One SQL tool | 2 | 2 (100%) | 2 (100%) | 0 (0%) |" in text
+
+
+CLOCK = '''"""Reads the machine."""
+import time
+
+
+def zone():
+    """The name of the local time zone."""
+    return time.tzname[0]
+
+
+def add(a, b):
+    """The sum."""
+    return a + b
+
+
+def broken():
+    """Fails."""
+    raise ValueError("no")
+'''
+
+
+def test_a_question_whose_answer_comes_from_the_machine_moves_with_the_time_zone(tmp_path, monkeypatch):
+    monkeypatch.setattr(pipeline, "CACHE", tmp_path / "cache")
+    repo = git_repo(tmp_path / "me" / "clock", {"clock/__init__.py": CLOCK, "pyproject.toml": '[project]\nname = "clock"\n'})
+    static = scan_one({"package": "clock", "repo": str(repo)}, clones=tmp_path / "clones", scans=tmp_path / "scans")
+    monkeypatch.setattr(machine, "box_for", lambda candidate, set_name: box_for(candidate, set_name, tmp_path / "clones"))
+    base = {"kind": "clock", "check": {"kind": "exact"}}
+    questions = [base | {"id": "c-1", "answer": "CET", "reference_code": ["from clock import zone", "zone()"]},
+                 base | {"id": "c-2", "answer": 5, "reference_code": ["from clock import add", "add(2, 3)"]},
+                 base | {"id": "c-3", "answer": 1, "reference_code": ["from clock import broken", "broken()"]},
+                 base | {"id": "c-4", "answer": 1, "reference_code": ["from dateutil.tz import tzlocal", "tzlocal()"]}]
+    examples = {q["id"]: {"module": None, "steps": q["reference_code"][:-1], "expression": q["reference_code"][-1]} for q in questions[:3]}
+    rows = {r["id"]: r for r in machine.rerun(questions, examples, static, "UTC")}
+    assert rows["c-1"]["outcome"] == "moved" and rows["c-1"]["new_answer"] == "UTC"  # verified as CET, gives UTC in another zone
+    assert rows["c-2"]["outcome"] == "same" and "new_answer" not in rows["c-2"]
+    assert rows["c-3"]["outcome"] == "failed" and rows["c-4"]["outcome"] == "no_example"
+    assert rows["c-4"]["reads"] == ["local time zone"] and rows["c-2"]["reads"] == []
+    assert machine.reads_of("list(platform_tags())") == ["platform"] and machine.reads_of("tzfile('/etc/localtime')") == ["local time zone"]
+    assert machine.reads_of("datetime.now(tzutc())") == ["clock"] and machine.reads_of("os.environ['HOME']") == ["environment"]
+    assert machine.reads_of("rsa.compute_hash(m, 'SHA-256')") == [] and machine.reads_of("Tag('cp39', 'abi3', 'linux_x86_64').platform") == []
+    assert "| `c-1` | moved |" in machine.report(list(rows.values()), "tasks", "UTC", "CET/CEST")
+    assert not (tmp_path / "cache" / "envs" / "machine-clock").exists()  # the environment is deleted afterwards

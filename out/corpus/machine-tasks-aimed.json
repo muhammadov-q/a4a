@@ -1,0 +1,1117 @@
+{
+ "tasks": "tasks-aimed",
+ "zone": "America/Los_Angeles",
+ "machine_zone": "CET/CEST",
+ "questions": [
+  {
+   "id": "dateutil__dateutil-named-009",
+   "package": "dateutil",
+   "reads": [
+    "local time zone"
+   ],
+   "answer": false,
+   "code": [
+    "from dateutil.tz import tzfile",
+    "import datetime",
+    "tz = tzfile('/etc/localtime')",
+    "date = datetime.datetime(2023, 11, 5, 1, 30)",
+    "ambiguous = tz.is_ambiguous(date)",
+    "ambiguous"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "dateutil__dateutil-target-004",
+   "package": "dateutil",
+   "reads": [],
+   "answer": 5,
+   "code": [
+    "from dateutil.relativedelta import relativedelta",
+    "rd = relativedelta(weeks=5, days=3)",
+    "result = rd.weeks",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "dateutil__dateutil-target-011",
+   "package": "dateutil",
+   "reads": [
+    "local time zone"
+   ],
+   "answer": 2.0,
+   "code": [
+    "from datetime import datetime",
+    "from dateutil.tz import tzlocal",
+    "dt = datetime(2023, 6, 15, 12, 0, 0)",
+    "offset = tzlocal().utcoffset(dt)",
+    "result = offset.total_seconds() / 3600",
+    "result"
+   ],
+   "outcome": "moved",
+   "new_answer": -7.0
+  },
+  {
+   "id": "dateutil__dateutil-target-013",
+   "package": "dateutil",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "from dateutil.zoneinfo import gettz_db_metadata",
+    "metadata = gettz_db_metadata()",
+    "result = 'version' in metadata",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "dateutil__dateutil-target-014",
+   "package": "dateutil",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "from dateutil.parser import parserinfo",
+    "custom_info = parserinfo()",
+    "result = custom_info.jump('and')",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "dateutil__dateutil-target-020",
+   "package": "dateutil",
+   "reads": [],
+   "answer": 1,
+   "code": [
+    "from dateutil.parser import parserinfo",
+    "result = parserinfo().month('Jan')",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "dateutil__dateutil-target-021",
+   "package": "dateutil",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "from datetime import datetime",
+    "from dateutil.tz import tzutc",
+    "dt = datetime(2023, 10, 29, 2, 30)",
+    "tz = tzutc()",
+    "result = tz.is_ambiguous(dt)",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "dateutil__dateutil-target-022",
+   "package": "dateutil",
+   "reads": [
+    "local time zone"
+   ],
+   "answer": true,
+   "code": [
+    "from datetime import datetime",
+    "from dateutil.tz import tzlocal",
+    "dt = datetime(2023, 10, 29, 2, 30)",
+    "tz = tzlocal()",
+    "result = tz.is_ambiguous(dt)",
+    "result"
+   ],
+   "outcome": "moved",
+   "new_answer": false
+  },
+  {
+   "id": "dateutil__dateutil-target-023",
+   "package": "dateutil",
+   "reads": [],
+   "answer": [
+    0,
+    1
+   ],
+   "code": [
+    "from datetime import datetime",
+    "from dateutil.tz import enfold",
+    "dt = datetime(2023, 10, 29, 2, 30)",
+    "dt_fold_0 = enfold(dt, 0)",
+    "dt_fold_1 = enfold(dt, 1)",
+    "result = (dt_fold_0.fold, dt_fold_1.fold)",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "dateutil__dateutil-target-024",
+   "package": "dateutil",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "from dateutil.utils import within_delta",
+    "from datetime import datetime, timedelta",
+    "dt1 = datetime(2023, 1, 1, 12, 0, 0)",
+    "dt2 = datetime(2023, 1, 1, 12, 0, 5)",
+    "delta = timedelta(seconds=10)",
+    "result = within_delta(dt1, dt2, delta)",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "dateutil__dateutil-target-027",
+   "package": "dateutil",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "from datetime import datetime",
+    "from dateutil import tz",
+    "from dateutil.tz import datetime_ambiguous",
+    "dt = datetime(2023, 10, 29, 2, 30)",
+    "tz_info = tz.gettz('America/New_York')",
+    "result = datetime_ambiguous(dt, tz_info)",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "dateutil__dateutil-target-033",
+   "package": "dateutil",
+   "reads": [],
+   "answer": 0.0,
+   "code": [
+    "from dateutil.tz import tzoffset",
+    "dt = '2023-10-15T12:00:00'",
+    "tz = tzoffset('UTC', 0)",
+    "result = tz.utcoffset(dt)",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "dateutil__dateutil-target-034",
+   "package": "dateutil",
+   "reads": [],
+   "answer": 0.0,
+   "code": [
+    "from datetime import datetime",
+    "from dateutil.tz import tzutc",
+    "dt = datetime(2023, 1, 1, 12, 0, 0)",
+    "offset = tzutc().utcoffset(dt)",
+    "result = offset.total_seconds()",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "dateutil__dateutil-target-038",
+   "package": "dateutil",
+   "reads": [],
+   "answer": 0,
+   "code": [
+    "from dateutil.parser import parserinfo",
+    "result = parserinfo().weekday('Monday')",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "modelcontextprotocol__python-sdk-target-009",
+   "package": "mcp",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "from mcp.server import MCPServer",
+    "server = MCPServer()",
+    "server.streamable_http_app()",
+    "result = server.session_manager is not None",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "modelcontextprotocol__python-sdk-target-019",
+   "package": "mcp",
+   "reads": [],
+   "answer": [
+    false,
+    false
+   ],
+   "code": [
+    "from mcp.server.streamable_http import check_accept_headers",
+    "request = type('Request', (), {'headers': {'Accept': 'application/json, text/plain'}})()",
+    "has_json, has_sse = check_accept_headers(request)",
+    "[has_json, has_sse]"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "modelcontextprotocol__python-sdk-target-024",
+   "package": "mcp",
+   "reads": [],
+   "answer": "read:users read:posts write:posts write:comments",
+   "code": [
+    "from mcp.client.auth.oauth2 import union_scopes",
+    "previous = 'read:users read:posts'",
+    "new = 'write:posts write:comments'",
+    "result = union_scopes(previous, new)",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "modelcontextprotocol__python-sdk-target-028",
+   "package": "mcp",
+   "reads": [],
+   "answer": 0,
+   "code": [
+    "from mcp.server.mcpserver.resources import ResourceManager",
+    "rm = ResourceManager()",
+    "resources = rm.list_resources()",
+    "len(resources)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "more-itertools__more-itertools-named-009",
+   "package": "more_itertools",
+   "reads": [],
+   "answer": 7,
+   "code": [
+    "import more_itertools",
+    "result = more_itertools.numeric_range(10).index(7)",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "more-itertools__more-itertools-target-001",
+   "package": "more_itertools",
+   "reads": [],
+   "answer": 4,
+   "code": [
+    "from more_itertools import partitions",
+    "count = sum((1 for _ in partitions([1, 2, 3])))",
+    "result = count",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "more-itertools__more-itertools-target-010",
+   "package": "more_itertools",
+   "reads": [],
+   "answer": 2,
+   "code": [
+    "from more_itertools import seekable",
+    "data = [1, 2, 3, 4, 5]",
+    "s = seekable(data)",
+    "next(s)",
+    "next(s)",
+    "elements = s.elements()",
+    "result = len(elements)",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "more-itertools__more-itertools-target-016",
+   "package": "more_itertools",
+   "reads": [],
+   "answer": 3,
+   "code": [
+    "import more_itertools",
+    "data = [1, 2, 3, 5, 6, 8, 9, 10]",
+    "result = list(more_itertools.consecutive_groups(data))",
+    "len(result)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "more-itertools__more-itertools-target-029",
+   "package": "more_itertools",
+   "reads": [],
+   "answer": [
+    [
+     "a",
+     "bb"
+    ],
+    [
+     "ccc"
+    ],
+    [
+     "dd",
+     "e"
+    ]
+   ],
+   "code": [
+    "from more_itertools import constrained_batches",
+    "data = ['a', 'bb', 'ccc', 'dd', 'e']",
+    "result = list(constrained_batches(data, max_size=4, max_count=3, get_len=len, strict=False))",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-target-002",
+   "package": "networkx",
+   "reads": [],
+   "answer": 4,
+   "code": [
+    "import networkx as nx",
+    "tree = nx.random_labeled_rooted_tree(5, seed=42)",
+    "result = tree.number_of_edges()",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-target-004",
+   "package": "networkx",
+   "reads": [],
+   "answer": 3,
+   "code": [
+    "import networkx as nx",
+    "G = nx.Graph([(1, 2), (3, 4), (5, 6)])",
+    "nx.double_edge_swap(G, 1, 10, 42)",
+    "len(G.edges())"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-target-006",
+   "package": "networkx",
+   "reads": [],
+   "answer": 3,
+   "code": [
+    "import networkx as nx",
+    "G = nx.Graph()",
+    "G.add_edge('a', 'b', weight=1)",
+    "G.add_edge('b', 'c', weight=2)",
+    "G.add_edge('a', 'c', weight=4)",
+    "result = dict(nx.all_pairs_dijkstra_path_length(G, weight='weight'))",
+    "result['a']['c']"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-target-008",
+   "package": "networkx",
+   "reads": [],
+   "answer": 16,
+   "code": [
+    "import networkx as nx",
+    "G = nx.Graph()",
+    "G.add_edge(1, 2)",
+    "G.add_edge(2, 3)",
+    "gexf_lines = list(nx.generate_gexf(G))",
+    "result = len(gexf_lines)",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-target-009",
+   "package": "networkx",
+   "reads": [],
+   "answer": 0.25,
+   "code": [
+    "import networkx as nx",
+    "G = nx.DiGraph()",
+    "G.add_edges_from([(1, 2), (2, 3), (3, 1), (1, 4)])",
+    "h = nx.flow_hierarchy(G)",
+    "h"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-target-011",
+   "package": "networkx",
+   "reads": [],
+   "answer": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     4,
+     5
+    ]
+   ],
+   "code": [
+    "import networkx as nx",
+    "uf = nx.utils.UnionFind()",
+    "uf.union(1, 2)",
+    "uf.union(2, 3)",
+    "uf.union(4, 5)",
+    "result = list(uf.to_sets())",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-target-014",
+   "package": "networkx",
+   "reads": [],
+   "answer": 16,
+   "code": [
+    "import networkx as nx",
+    "tree = nx.binomial_tree(4)",
+    "result = tree.number_of_nodes()",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-target-017",
+   "package": "networkx",
+   "reads": [],
+   "answer": [
+    1
+   ],
+   "code": [
+    "import networkx as nx",
+    "G = nx.Graph()",
+    "G.add_edges_from([(1, 2), (2, 3), (3, 4), (4, 1), (1, 3)])",
+    "nx.connected_dominating_set(G)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-target-018",
+   "package": "networkx",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "import networkx as nx",
+    "G = nx.Graph()",
+    "nx.freeze(G)",
+    "result = nx.is_frozen(G)",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-target-019",
+   "package": "networkx",
+   "reads": [],
+   "answer": 6,
+   "code": [
+    "import networkx as nx",
+    "G = nx.Graph()",
+    "G.add_edges_from([(1, 2), (2, 3)])",
+    "H = nx.Graph()",
+    "H.add_edges_from([(4, 5), (5, 6)])",
+    "result = nx.union(G, H, rename=('G-', 'H-'))",
+    "len(result.nodes())"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-target-022",
+   "package": "networkx",
+   "reads": [],
+   "answer": 9,
+   "code": [
+    "import networkx as nx",
+    "G = nx.Graph()",
+    "H = nx.Graph()",
+    "G.add_edges_from([(1, 2), (2, 3)])",
+    "H.add_edges_from([(4, 5)])",
+    "joined = nx.full_join(G, H, rename=('G-', 'H-'))",
+    "result = len(joined.edges())",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-target-028",
+   "package": "networkx",
+   "reads": [],
+   "answer": 3,
+   "code": [
+    "import networkx as nx",
+    "G = nx.Graph()",
+    "G.add_edges_from([(1, 2), (1, 3), (2, 3), (3, 4), (4, 5), (5, 6)])",
+    "core_numbers = nx.core_number(G)",
+    "k_core = nx.k_core(G, 2, core_numbers)",
+    "len(k_core.nodes())"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-target-029",
+   "package": "networkx",
+   "reads": [],
+   "answer": [
+    1,
+    3,
+    4
+   ],
+   "code": [
+    "import networkx as nx",
+    "G = nx.Graph()",
+    "G.add_edges_from([(1, 2), (2, 3), (3, 4), (4, 1)])",
+    "restricted = nx.restricted_view(G, [2], [(1, 2)])",
+    "result = list(restricted.nodes())",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-target-030",
+   "package": "networkx",
+   "reads": [],
+   "answer": 2,
+   "code": [
+    "import networkx as nx",
+    "G = nx.DiGraph()",
+    "G.add_edge('a', 'b', weight=1)",
+    "G.add_edge('b', 'c', weight=2)",
+    "G.add_edge('a', 'c', weight=3)",
+    "result = nx.algorithms.tree.greedy_branching(G, attr='weight', default=1, kind='max')",
+    "len(result.edges())"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__jinja-target-011",
+   "package": "jinja2",
+   "reads": [],
+   "answer": 3,
+   "code": [
+    "from jinja2 import Environment",
+    "from jinja2.lexer import compile_rules",
+    "env = Environment()",
+    "rules = compile_rules(env)",
+    "len(rules)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__jinja-target-012",
+   "package": "jinja2",
+   "reads": [],
+   "answer": "{'a': 1}['a']",
+   "code": [
+    "from jinja2 import Environment",
+    "from jinja2.nodes import Getitem",
+    "from jinja2.parser import Parser",
+    "from jinja2.lexer import get_lexer",
+    "e = Environment()",
+    "lexer = get_lexer(e)",
+    "parser = Parser(e, \"{'a': 1}['a']\")",
+    "ast = parser.parse()",
+    "node = ast.body[0].nodes[0]",
+    "result = node.as_const(None)",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__jinja-target-037",
+   "package": "jinja2",
+   "reads": [],
+   "answer": 60,
+   "code": [
+    "from jinja2 import Environment",
+    "from jinja2.filters import sync_do_sum",
+    "env = Environment()",
+    "items = [{'price': 10}, {'price': 20}, {'price': 30}]",
+    "result = sync_do_sum(env, items, 'price', 0)",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-named-035",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": 1,
+   "code": [
+    "from werkzeug import Response",
+    "response = Response('Hello, World!')",
+    "result = len(list(response.iter_encoded()))",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-target-004",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": "Bearer token",
+   "code": [
+    "from werkzeug.datastructures import Headers",
+    "headers = Headers([('Content-Type', 'text/html'), ('Authorization', 'Bearer token')])",
+    "last_item = headers.popitem()",
+    "last_item[1]"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-target-011",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": [
+    0,
+    10
+   ],
+   "code": [
+    "from werkzeug.datastructures import Range",
+    "range_obj = Range('bytes', [(0, 10)])",
+    "result = range_obj.range_for_length(100)",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-target-013",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": 13,
+   "code": [
+    "from werkzeug.datastructures import FileStorage",
+    "from io import BytesIO",
+    "content = b'Hello, World!'",
+    "file_storage = FileStorage(stream=BytesIO(content), filename='test.txt')",
+    "dst = BytesIO()",
+    "file_storage.save(dst)",
+    "result = len(dst.getvalue())",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-target-014",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": [
+    "application/json",
+    {
+     "charset": "utf-8",
+     "boundary": "abc123"
+    }
+   ],
+   "code": [
+    "from werkzeug.formparser import parse_options_header",
+    "result = parse_options_header('application/json; charset=utf-8; boundary=abc123')",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-target-018",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": 3,
+   "code": [
+    "from werkzeug import Response",
+    "response = Response('Hello World', status=200)",
+    "result = response.get_wsgi_response({'REQUEST_METHOD': 'GET'})",
+    "len(result)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-target-022",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": "hello",
+   "code": [
+    "from werkzeug.local import LocalStack",
+    "stack = LocalStack()",
+    "stack.push(42)",
+    "stack.push('hello')",
+    "result = stack.pop()",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-target-025",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": 2,
+   "code": [
+    "from werkzeug.routing import Map, Rule",
+    "m = Map([Rule('/users/<username>', endpoint='user'), Rule('/posts/<int:post_id>', endpoint='post')])",
+    "result = len(list(m.iter_rules()))",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-target-029",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": "W/\"abc123\"",
+   "code": [
+    "from werkzeug.sansio.response import Response",
+    "response = Response()",
+    "response.set_etag('abc123', weak=True)",
+    "etag_value = response.headers.get('ETag')",
+    "etag_value"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-target-030",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": 204,
+   "code": [
+    "from werkzeug import Response",
+    "response = Response('Hello World', status=204)",
+    "result = response.apply_status()",
+    "status_code = response.status_code",
+    "status_code"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-target-032",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": 1,
+   "code": [
+    "from werkzeug.datastructures import MultiDict",
+    "md = MultiDict([('a', 1), ('b', 2), ('a', 3)])",
+    "result = md.get('a')",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-target-036",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": [
+    [
+     0,
+     101
+    ],
+    [
+     200,
+     301
+    ]
+   ],
+   "code": [
+    "from werkzeug.datastructures import Range",
+    "value = 'bytes=0-100, 200-300'",
+    "range_obj = Range.from_header(value)",
+    "result = range_obj.ranges if range_obj else []",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-target-039",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": "/test/user/john",
+   "code": [
+    "from werkzeug.routing import Map, Rule",
+    "map = Map([Rule('/user/<username>', endpoint='user_profile'), Rule('/post/<int:post_id>', endpoint='post_detail')])",
+    "adapter = map.bind('example.com', '/test')",
+    "result = adapter.build('user_profile', {'username': 'john'})",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-target-005",
+   "package": "packaging",
+   "reads": [],
+   "answer": "linux_x86_64",
+   "code": [
+    "from packaging.tags import Tag",
+    "tag = Tag('cp39', 'abi3', 'linux_x86_64')",
+    "result = tag.platform",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-target-008",
+   "package": "packaging",
+   "reads": [],
+   "answer": "cp39",
+   "code": [
+    "from packaging.tags import Tag",
+    "tag = Tag('cp39', 'cp39m', 'linux_x86_64')",
+    "result = tag.interpreter",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-target-009",
+   "package": "packaging",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "from packaging.ranges import VersionRange",
+    "from packaging.specifiers import SpecifierSet",
+    "a = SpecifierSet('<=3.0').to_range()",
+    "b = SpecifierSet('>=2.0').to_range()",
+    "result = a.intersection(b).contains('2.5')",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-target-011",
+   "package": "packaging",
+   "reads": [],
+   "answer": [
+    "macosx_10_15_x86_64",
+    "macosx_10_15_intel",
+    "macosx_10_15_fat64",
+    "macosx_10_15_fat3",
+    "macosx_10_15_universal2",
+    "macosx_10_15_universal",
+    "macosx_10_14_x86_64",
+    "macosx_10_14_intel",
+    "macosx_10_14_fat64",
+    "macosx_10_14_fat3",
+    "macosx_10_14_universal2",
+    "macosx_10_14_universal",
+    "macosx_10_13_x86_64",
+    "macosx_10_13_intel",
+    "macosx_10_13_fat64",
+    "macosx_10_13_fat3",
+    "macosx_10_13_universal2",
+    "macosx_10_13_universal",
+    "macosx_10_12_x86_64",
+    "macosx_10_12_intel",
+    "macosx_10_12_fat64",
+    "macosx_10_12_fat3",
+    "macosx_10_12_universal2",
+    "macosx_10_12_universal",
+    "macosx_10_11_x86_64",
+    "macosx_10_11_intel",
+    "macosx_10_11_fat64",
+    "macosx_10_11_fat3",
+    "macosx_10_11_universal2",
+    "macosx_10_11_universal",
+    "macosx_10_10_x86_64",
+    "macosx_10_10_intel",
+    "macosx_10_10_fat64",
+    "macosx_10_10_fat3",
+    "macosx_10_10_universal2",
+    "macosx_10_10_universal",
+    "macosx_10_9_x86_64",
+    "macosx_10_9_intel",
+    "macosx_10_9_fat64",
+    "macosx_10_9_fat3",
+    "macosx_10_9_universal2",
+    "macosx_10_9_universal",
+    "macosx_10_8_x86_64",
+    "macosx_10_8_intel",
+    "macosx_10_8_fat64",
+    "macosx_10_8_fat3",
+    "macosx_10_8_universal2",
+    "macosx_10_8_universal",
+    "macosx_10_7_x86_64",
+    "macosx_10_7_intel",
+    "macosx_10_7_fat64",
+    "macosx_10_7_fat3",
+    "macosx_10_7_universal2",
+    "macosx_10_7_universal",
+    "macosx_10_6_x86_64",
+    "macosx_10_6_intel",
+    "macosx_10_6_fat64",
+    "macosx_10_6_fat3",
+    "macosx_10_6_universal2",
+    "macosx_10_6_universal",
+    "macosx_10_5_x86_64",
+    "macosx_10_5_intel",
+    "macosx_10_5_fat64",
+    "macosx_10_5_fat3",
+    "macosx_10_5_universal2",
+    "macosx_10_5_universal",
+    "macosx_10_4_x86_64",
+    "macosx_10_4_intel",
+    "macosx_10_4_fat64",
+    "macosx_10_4_fat3",
+    "macosx_10_4_universal2",
+    "macosx_10_4_universal"
+   ],
+   "code": [
+    "from packaging.tags import mac_platforms",
+    "result = list(mac_platforms((10, 15), 'x86_64'))",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-target-017",
+   "package": "packaging",
+   "reads": [],
+   "answer": "cp",
+   "code": [
+    "from packaging.tags import interpreter_name",
+    "result = interpreter_name()",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-target-018",
+   "package": "packaging",
+   "reads": [],
+   "answer": "312",
+   "code": [
+    "from packaging.tags import interpreter_version",
+    "result = interpreter_version(warn=False)",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-target-019",
+   "package": "packaging",
+   "reads": [],
+   "answer": 23,
+   "code": [
+    "from packaging.tags import compatible_tags",
+    "tags = list(compatible_tags([3, 9], 'cp39', ['linux_x86_64']))",
+    "result = len(tags)",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-target-023",
+   "package": "packaging",
+   "reads": [],
+   "answer": "cp312",
+   "code": [
+    "from packaging.tags import interpreter_abi",
+    "result = interpreter_abi()",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-target-026",
+   "package": "packaging",
+   "reads": [
+    "platform"
+   ],
+   "answer": [
+    "macosx_27_0_arm64",
+    "macosx_27_0_universal2",
+    "macosx_26_0_arm64",
+    "macosx_26_0_universal2",
+    "macosx_25_0_arm64",
+    "macosx_25_0_universal2",
+    "macosx_24_0_arm64",
+    "macosx_24_0_universal2",
+    "macosx_23_0_arm64",
+    "macosx_23_0_universal2",
+    "macosx_22_0_arm64",
+    "macosx_22_0_universal2",
+    "macosx_21_0_arm64",
+    "macosx_21_0_universal2",
+    "macosx_20_0_arm64",
+    "macosx_20_0_universal2",
+    "macosx_19_0_arm64",
+    "macosx_19_0_universal2",
+    "macosx_18_0_arm64",
+    "macosx_18_0_universal2",
+    "macosx_17_0_arm64",
+    "macosx_17_0_universal2",
+    "macosx_16_0_arm64",
+    "macosx_16_0_universal2",
+    "macosx_15_0_arm64",
+    "macosx_15_0_universal2",
+    "macosx_14_0_arm64",
+    "macosx_14_0_universal2",
+    "macosx_13_0_arm64",
+    "macosx_13_0_universal2",
+    "macosx_12_0_arm64",
+    "macosx_12_0_universal2",
+    "macosx_11_0_arm64",
+    "macosx_11_0_universal2",
+    "macosx_10_16_universal2",
+    "macosx_10_15_universal2",
+    "macosx_10_14_universal2",
+    "macosx_10_13_universal2",
+    "macosx_10_12_universal2",
+    "macosx_10_11_universal2",
+    "macosx_10_10_universal2",
+    "macosx_10_9_universal2",
+    "macosx_10_8_universal2",
+    "macosx_10_7_universal2",
+    "macosx_10_6_universal2",
+    "macosx_10_5_universal2",
+    "macosx_10_4_universal2"
+   ],
+   "code": [
+    "from packaging.tags import platform_tags",
+    "list(platform_tags())"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-target-034",
+   "package": "packaging",
+   "reads": [],
+   "answer": "cp39m",
+   "code": [
+    "from packaging.tags import Tag",
+    "tag = Tag('cp39', 'cp39m', 'linux_x86_64')",
+    "abi_value = tag.abi",
+    "abi_value"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "sybrenstuvel__python-rsa-target-011",
+   "package": "rsa",
+   "reads": [],
+   "answer": 17453,
+   "code": [
+    "import rsa",
+    "ekey, n = (17, 32323)",
+    "message = 42",
+    "result = rsa.core.encrypt_int(message, ekey, n)",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "sybrenstuvel__python-rsa-target-020",
+   "package": "rsa",
+   "reads": [],
+   "answer": "SHA-256",
+   "code": [
+    "import rsa",
+    "pub_key, priv_key = rsa.newkeys(512)",
+    "message = b'Hello World'",
+    "signature = rsa.sign(message, priv_key, 'SHA-256')",
+    "result = rsa.find_signature_hash(signature, pub_key)",
+    "result"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "sybrenstuvel__python-rsa-target-021",
+   "package": "rsa",
+   "reads": [],
+   "answer": 64,
+   "code": [
+    "import rsa",
+    "message = b'Hello, World!'",
+    "hash_value = rsa.compute_hash(message, 'SHA-256')",
+    "pub_key, priv_key = rsa.newkeys(512)",
+    "signature = rsa.sign_hash(hash_value, priv_key, 'SHA-256')",
+    "result = len(signature)",
+    "result"
+   ],
+   "outcome": "same"
+  }
+ ]
+}

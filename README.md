@@ -644,6 +644,22 @@ So memory is a property of the kind of source. Facts of famous data are recalled
 
 Limits. One run each, so a single question can move between the two runs by chance; the control shows how much. Removing rows also makes a source smaller, and a changed input can make a question slightly different, not only its answer. Replacing values in the wording is checked only by finding each new value in it.
 
+### Answers that depend on the machine
+
+A question is kept when two runs of its code agree, but both runs were on one machine. An answer that comes from the machine, such as the local time zone, looks verified too.
+
+```sh
+uv run a4a corpus-machine --tasks tasks                   # every question's code again, twice, in another time zone (default America/Los_Angeles)
+uv run a4a corpus-machine --tasks tasks-aimed
+```
+
+It also lists the questions whose code names something that reads the machine (the local time zone, the clock, the platform, the environment), which a change of time zone cannot show. A name is only a hint; the report shows the code. The sandbox already fixes the locale (C.UTF-8) and the Python version. The command changes no question; it writes `out/corpus/machine-<tasks>.json` and `.md`.
+
+**Results** (questions verified in CET, rerun in America/Los_Angeles):
+
+- **Documentation questions: none depends on the machine.** All 165 give the same answer. Three name the clock (`datetime.now(tzutc()).tzname()`, the daylight saving time of a fixed offset), but their answers do not depend on it.
+- **Aimed questions: 4 of 66 depend on it.** Two change their answer with the time zone (`tzlocal()`: the offset in June goes from 2 to -7 hours). One reads the time zone file `/etc/localtime` by its path, which the `TZ` variable does not change. One lists the platform tags of the machine (`packaging.tags.platform_tags()`, `macosx_27_0_arm64` first). All four are in the benchmark set; every model ran on the same machine, so their kept answers held for every run.
+
 ## Training a small model on the verified tasks
 
 ```sh
@@ -1069,6 +1085,7 @@ src/a4a/
 │   ├── density.py           corpus-density     verified exercises per 1,000 lines of each kind of source, and the API they cover
 │   ├── targets.py           corpus-targets     a model writes examples free, with the API listed, or aimed at one element (by name, or with its reference); same check
 │   ├── variant.py           corpus-variant     questions with changed input values, so a remembered answer no longer fits
+│   ├── machine.py           corpus-machine     questions whose answer depends on the machine: a new run in another time zone, and names that read it
 │   ├── benchmark.py         corpus-benchmark   per repository: score a model without tools, with generated tools, with one Python tool
 │   ├── reference.py                            an API reference under each question: the elements the answer uses, or found by a word search
 │   └── python_tool.py                          the Python tool: an MCP server with `run_python`; inside the library's own environment and sandbox
