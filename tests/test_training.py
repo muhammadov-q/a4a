@@ -1,9 +1,13 @@
 import json
+import sys
+
+import pytest
 
 from a4a.evaluation.run_model import REMINDER
-from a4a.training import compare as compare_module
+from a4a.traces.format import SCHEMA, write_traces
+from a4a.training import compare as compare_module, data
 from a4a.training.compare import compare, stuck
-from a4a.training.data import examples_of, split_sources, teacher_runs
+from a4a.training.data import examples_of, per_element, split_sources, teacher_runs
 
 TOOLS = [{"type": "function", "function": {"name": "run_python", "description": "Run Python.", "parameters": {"type": "object", "properties": {"code": {"type": "string"}}}}}]
 SYSTEM, USER = {"role": "system", "content": "You solve tasks."}, {"role": "user", "content": "What is 1 + 1?"}
@@ -95,3 +99,102 @@ def test_a_failed_state_is_the_conversation_right_after_the_first_failed_call_an
     clean["requests"][1]["messages"][-1] = {"role": "tool", "tool_call_id": "c0", "content": "2"}
     clean["requests"][2]["messages"][3] = clean["requests"][1]["messages"][-1]
     assert failed_state(clean) is None
+
+
+SQL = [{"type": "function", "function": {"name": "run_sql", "description": "Run SQL.", "parameters": {"type": "object", "properties": {"query": {"type": "string"}}}}}]
+
+
+def exercise(database: str, number: int, template: str, table: str, column: str | None = None) -> dict:
+    sql = f'SELECT COUNT(DISTINCT "{column}") FROM "{table}"' if column else f'SELECT COUNT(*) FROM "{table}"'
+    return {"id": f"{database}-{number:03d}", "database": database, "template": template, "sql": sql, "answer": 1, "uses": [table] + ([f"{table}.{column}"] if column else [])}
+
+
+def database_exercises(database: str) -> list[dict]:
+    """Three questions about `item`, one about `owner`, and one about `log`, which no teacher gets right."""
+    return [exercise(database, 1, "rows", "item"), exercise(database, 2, "distinct", "item", "name"), exercise(database, 3, "distinct", "item", "price"),
+            exercise(database, 4, "rows", "owner"), exercise(database, 5, "rows", "log")]
+
+
+def sql_run(task_id: str, teacher: str, passed: bool) -> dict:
+    """One query, then the answer: two requests."""
+    ask = {"role": "user", "content": f"Answer question {task_id}."}
+    query = {"role": "assistant", "content": "", "tool_calls": [{"id": "c0", "type": "function", "function": {"name": "run_sql", "arguments": json.dumps({"query": f"{teacher} {task_id}"})}}]}
+    history = [SYSTEM, ask, query, {"role": "tool", "tool_call_id": "c0", "content": "[[1]]"}]
+    return {"schema": SCHEMA, "task_id": task_id, "tool_lists": {"t": SQL}, "outcome": {"passed": passed},
+            "requests": [{"messages": [SYSTEM, ask], "tool_list_id": "t", "response": query}, {"messages": history, "tool_list_id": "t", "response": {"role": "assistant", "content": "1"}}]}
+
+
+@pytest.fixture
+def databases(tmp_path, monkeypatch):
+    """Three databases with exercises, questions and the runs of both teachers, and train-data pointed at them."""
+    names = ["harbor", "market", "school"]
+    for folder in ("exercises", "tasks", "traces"):
+        (tmp_path / folder).mkdir()
+    for name in names:
+        made = database_exercises(name)
+        (tmp_path / "exercises" / f"{name}.jsonl").write_text("".join(json.dumps(e) + "\n" for e in made))
+        (tmp_path / "tasks" / f"{name}.jsonl").write_text("{}\n" * 4)
+        for teacher in ("qwen3-32b", "qwen3-8b"):
+            write_traces(tmp_path / "traces" / f"{teacher}-tools-pt1-{name}-sql-repair.jsonl.gz", [sql_run(e["id"], teacher, e["uses"] != ["log"]) for e in made])
+    monkeypatch.setattr(data, "OUT", tmp_path / "training")
+    monkeypatch.setattr(data, "EXERCISES", tmp_path / "exercises")
+    monkeypatch.setattr(data, "QUESTIONS", {"database": [tmp_path / "tasks"], "repository": []})
+    runs = data.teacher_runs
+    monkeypatch.setattr(data, "teacher_runs", lambda teachers, sets: runs(teachers, sets, tmp_path / "traces"))
+    test = split_sources(dict.fromkeys(names, "database"), 0.3, seed=1)["test"]
+    return tmp_path, test
+
+
+def train_data(monkeypatch, *arguments) -> None:
+    monkeypatch.setattr(sys, "argv", ["train-data", "--sets", "pt1", *arguments])
+    data.main()
+
+
+def test_per_element_keeps_at_most_k_questions_of_each_table_and_lists_every_table(tmp_path):
+    (tmp_path / "harbor.jsonl").write_text("".join(json.dumps(e) + "\n" for e in database_exercises("harbor")))
+    asked = {"harbor": {"harbor-001", "harbor-002", "harbor-003", "harbor-004"}}
+    one, two = (per_element(asked, k, seed=1, exercises=tmp_path) for k in (1, 2))
+    assert list(one["harbor"]) == ["item", "log", "owner"] and one["harbor"]["log"] == {"available": [], "kept": []}  # a table without a question is shown
+    assert one["harbor"]["item"]["available"] == ["harbor-001", "harbor-002", "harbor-003"] and len(one["harbor"]["item"]["kept"]) == 1
+    assert set(one["harbor"]["item"]["kept"]) < set(two["harbor"]["item"]["kept"]) and two["harbor"]["owner"]["kept"] == ["harbor-004"]
+    with pytest.raises(ValueError, match="no verified exercise for harbor-009"):
+        per_element({"harbor": {"harbor-009"}}, 1, seed=1, exercises=tmp_path)
+
+
+def test_train_data_per_element_keeps_every_step_of_a_chosen_question_and_leaves_the_test_source_alone(databases, monkeypatch):
+    root, test = databases
+    for k in (1, 2):
+        train_data(monkeypatch, "--name", f"pt1-k{k}", "--per-element", str(k))
+    one, two = (json.loads((root / "training" / f"pt1-k{k}" / "split.json").read_text()) for k in (1, 2))
+    trained = sorted(set(one["train"]))
+    assert list(one["test"]) == test and test[0] not in trained and one["test"][test[0]]["questions"] == {"tasks": 4}
+    assert one["per_element"] == 1 and one["questions"] == 2 * len(trained) and one["examples"] == 8 * len(trained)  # 2 tables with a question, 2 steps from 2 teachers
+    for stem in trained:
+        assert one["elements"][stem] == {"item": {"questions": 1, "of": 3, "examples": 4}, "log": {"questions": 0, "of": 0, "examples": 0}, "owner": {"questions": 1, "of": 1, "examples": 4}}
+        assert two["elements"][stem]["item"] == {"questions": 2, "of": 3, "examples": 8} and one["per_source"][stem]["questions"] == 2
+    examples = [json.loads(line)["meta"] for line in (root / "training" / "pt1-k1" / "train.jsonl").read_text().splitlines()]
+    steps = {}
+    for meta in examples:
+        steps.setdefault((meta["source"], meta["task_id"]), set()).add((meta["teacher"], meta["step"]))
+    assert all(found == {(t, s) for t in ("qwen3-32b", "qwen3-8b") for s in (0, 1)} for found in steps.values())  # a chosen question keeps all its steps
+    more = {(json.loads(line)["meta"]["source"], json.loads(line)["meta"]["task_id"]) for line in (root / "training" / "pt1-k2" / "train.jsonl").read_text().splitlines()}
+    assert set(steps) < more  # the questions of K = 1 are among those of K = 2
+    assert one["dropped"]["questions over the limit per table"] == 2 * len(trained) and "## Questions per table (at most 1)" in (root / "training" / "pt1-k1" / "report.md").read_text()
+    train_data(monkeypatch, "--name", "pt1-all")
+    everything = json.loads((root / "training" / "pt1-all" / "split.json").read_text())
+    assert everything["examples"] == 16 * len(trained) and "elements" not in everything and "per_element" not in everything  # without the option nothing changes
+
+
+@pytest.mark.parametrize("arguments", [["--name", "pt1", "--per-element", "2"], ["--name", "pt1-k22", "--per-element", "2"], ["--name", "pt1-k0", "--per-element", "0"]])
+def test_train_data_per_element_needs_k_in_the_name(databases, monkeypatch, arguments):
+    with pytest.raises(SystemExit):
+        train_data(monkeypatch, *arguments)
+    assert not (databases[0] / "training").exists()
+
+
+def test_train_data_per_element_refuses_runs_of_repositories(databases, monkeypatch):
+    root, _ = databases
+    for name in ("alpha__one", "beta__two", "gamma__three"):
+        write_traces(root / "traces" / f"qwen3-32b-tools-pt1-{name}-python-repair.jsonl.gz", [])
+    with pytest.raises(SystemExit):
+        train_data(monkeypatch, "--name", "pt1-k1", "--per-element", "1")
