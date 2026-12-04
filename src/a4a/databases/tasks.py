@@ -2,6 +2,7 @@
 
     uv run a4a db-tasks --base-url http://127.0.0.1:18003/v1 --model qwen3-32b \\
         --solver-base-url http://127.0.0.1:18000/v1 --solver-model qwen3-coder [--per-database 40] [--only name ...]
+    uv run a4a db-tasks ... --per-table 6 --name tasks-per-table
 
 `a4a db-exercises` leaves, per database, queries whose answer is known. Here an LLM writes, for each, the
 request of a person who needs that value and does not see the query. As for the library questions
@@ -10,9 +11,13 @@ answer away; and it is kept only if it says enough: a second model gets the requ
 database, writes one query, and that query must give the verified answer when it runs in the sandbox.
 
 At most `--per-database` exercises are taken, in turn from each template, so that no template fills the set.
-The answer is never the LLM's: it stays the verified value.
+With `--per-table N`, at most N of each table instead (the table a query belongs to, `table_of`): each time one
+of the templates taken least so far, and among those one whose columns are not taken yet, in an order drawn per
+table, so that a smaller N keeps the first ones of a larger N. The answer is never the LLM's: it stays the
+verified value.
 
-Writes out/databases/tasks/<name>.jsonl in the exercise format of `a4a run-model`, and out/databases/tasks.md.
+Writes out/databases/<name>/<database>.jsonl in the exercise format of `a4a run-model`, and
+out/databases/<name>.json and .md; `--name` is `tasks` unless given, so another choice does not replace those questions.
 """
 
 import argparse
@@ -29,7 +34,7 @@ from a4a.evaluation.exercise_check import check
 from a4a.repo2tools.pipeline import LLM, extract_json
 from a4a.sources.base import run_drafts
 from a4a.sources.python_repository import drop_box
-from a4a.sources.sqlite_database import STEPS, TEMPLATES, SqliteDatabase
+from a4a.sources.sqlite_database import STEPS, TEMPLATES, SqliteDatabase, table_of
 
 FORMS = {"rows": "a number", "distinct": "a number", "filter": "a number", "range": "a JSON list of two values: the smallest, then the largest",
          "most": "a JSON list of two values: the key of that row, then the number of rows that refer to it"}
@@ -56,6 +61,35 @@ def choose(exercises: list[dict], count: int, seed: int = 0) -> list[dict]:
         for template in TEMPLATES:
             if by_template[template] and len(chosen) < count:
                 chosen.append(by_template[template].pop())
+    return sorted(chosen, key=lambda e: e["id"])
+
+
+def columns_of(exercise: dict) -> set[str]:
+    return {use for use in exercise["uses"] if "." in use}
+
+
+def spread(exercises: list[dict], rng: random.Random) -> list[dict]:
+    """The exercises of one table in the order they are taken: each time one of the templates taken least so far,
+    and among those one that uses the fewest columns already taken; ties in a random order."""
+    rest = sorted(exercises, key=lambda e: e["id"])
+    rng.shuffle(rest)
+    order, templates, columns = [], Counter(), set()
+    while rest:
+        best = min(rest, key=lambda e: (templates[e["template"]], len(columns_of(e) & columns)))  # the first of equals, in the shuffled order
+        rest.remove(best)
+        order.append(best)
+        templates[best["template"]] += 1
+        columns |= columns_of(best)
+    return order
+
+
+def choose_per_table(exercises: list[dict], count: int, seed: int = 0) -> list[dict]:
+    """At most `count` exercises of each table, spread over its templates and columns. The order is drawn with
+    `seed` and the table's name, so a smaller count keeps the first ones of a larger count."""
+    by_table: dict[str, list[dict]] = defaultdict(list)
+    for exercise in exercises:
+        by_table[table_of(exercise["sql"])].append(exercise)
+    chosen = [e for table, group in by_table.items() for e in spread(group, random.Random(f"{seed}:{table}"))[:count]]
     return sorted(chosen, key=lambda e: e["id"])
 
 
@@ -182,29 +216,45 @@ async def solvable(exercises: list[dict], what: str, schema: dict, llm, run_item
     return kept, len(exercises) - len(kept)
 
 
-def report(rows: list[dict]) -> str:
+def by_table(exercises: list[dict], chosen: list[dict], kept: list[dict]) -> dict[str, list[int]]:
+    """For each table: [verified exercises, chosen, kept]."""
+    counts = [Counter(table_of(e["sql"]) for e in exercises), Counter(table_of(e["sql"]) for e in chosen), Counter(table_of(e["reference_code"][0]) for e in kept)]
+    return {table: [c[table] for c in counts] for table in sorted(counts[0])}
+
+
+def report(rows: list[dict], per_table: int | None = None) -> str:
     lines = ["# Exercises in plain words, from database queries", "",
              f"{sum(r['written'] for r in rows):,} exercises from {sum(1 for r in rows if r['written'])} databases. The answer of each is the verified result of a query made from a template; "
-             "an LLM wrote only the request. Kept only if a second model, given the request and the schema, wrote a query that gives that answer in the sandbox.", "",
+             "an LLM wrote only the request. Kept only if a second model, given the request and the schema, wrote a query that gives that answer in the sandbox."
+             + (f" At most {per_table} exercises of each table were chosen, spread over its templates and columns." if per_table else ""), "",
              "| Database | Verified exercises | Chosen | Request written | Solvable from the request (kept) |", "| --- | --- | --- | --- | --- |"]
     lines += [f"| `{r['database']}` | {r['exercises']} | {r['chosen']} | {r['phrased']} | {r['written']} |" for r in rows]
     lines += ["", "## By template", "", "| Template | What it asks | Chosen | Kept |", "| --- | --- | --- | --- |"]
     lines += [f"| {name} | {what} | {sum(r['by_template'].get(name, [0, 0])[0] for r in rows)} | {sum(r['by_template'].get(name, [0, 0])[1] for r in rows)} |" for name, what in TEMPLATES.items()]
+    tables = [(r["database"], table, counts) for r in rows for table, counts in r.get("by_table", {}).items()]
+    if tables:
+        kept = [counts[2] for *_, counts in tables]
+        top = per_table or max(kept)
+        lines += ["", "## By table", ""]
+        if top:
+            lines += [f"Tables with at least k questions kept, for k = 1 to {top}: " + ", ".join(str(sum(n >= k for n in kept)) for k in range(1, top + 1)) + f", of {len(tables)}.", ""]
+        lines += ["| Database | Table | Verified exercises | Chosen | Kept |", "| --- | --- | --- | --- | --- |"]
+        lines += [f"| `{database}` | {table} | {counts[0]} | {counts[1]} | {counts[2]} |" for database, table, counts in tables]
     return "\n".join(lines) + "\n"
 
 
 async def run(args) -> None:
-    folder = OUT / "tasks"
+    folder = OUT / args.name
     folder.mkdir(parents=True, exist_ok=True)
-    llm = LLM(args.base_url, args.model, False, args.concurrency, OUT / "tasks_llm_log.jsonl")
-    solver = LLM(args.solver_base_url or args.base_url, args.solver_model, False, args.concurrency, OUT / "tasks_solver_log.jsonl") if args.solver_model else None
+    llm = LLM(args.base_url, args.model, False, args.concurrency, OUT / f"{args.name}_llm_log.jsonl")
+    solver = LLM(args.solver_base_url or args.base_url, args.solver_model, False, args.concurrency, OUT / f"{args.name}_solver_log.jsonl") if args.solver_model else None
     rows = []
     for candidate in json.loads(LIST.read_text(encoding="utf-8"))["databases"]:
         file = OUT / "exercises" / f"{candidate['name']}.jsonl"
         if not file.is_file() or (args.only and candidate["name"] not in args.only):
             continue
         exercises = [json.loads(line) for line in file.read_text(encoding="utf-8").splitlines()]
-        chosen = choose(exercises, args.per_database)
+        chosen = choose_per_table(exercises, args.per_table) if args.per_table else choose(exercises, args.per_database)
         source = SqliteDatabase(candidate, database_path(candidate))
         try:
             schema = source.schema  # read inside the sandbox
@@ -223,12 +273,14 @@ async def run(args) -> None:
         kept = Counter(e["provenance"]["template"] for e in written)
         rows.append({"database": candidate["name"], "exercises": len(exercises), "chosen": len(chosen), "phrased": phrased, "written": len(written),
                      "by_template": {name: [count, kept[name]] for name, count in Counter(e["template"] for e in chosen).items()},
+                     **({"by_table": by_table(exercises, chosen, written)} if args.per_table else {}),
                      "dropped": {k: v for k, v in outcomes.items() if k != "written"}})
         print(f"{candidate['name']}: {len(written)} written of {len(chosen)} chosen {rows[-1]['dropped'] or ''}", flush=True)
     if not args.only:
-        (OUT / "tasks.json").write_text(json.dumps({"model": args.model, "solver": args.solver_model, "per_database": args.per_database, "databases": rows}, indent=1) + "\n", encoding="utf-8")
-        (OUT / "tasks.md").write_text(report(rows), encoding="utf-8")
-    print(f"{sum(r['written'] for r in rows):,} exercises -> out/databases/tasks/")
+        choice = {"per_table": args.per_table} if args.per_table else {"per_database": args.per_database}
+        (OUT / f"{args.name}.json").write_text(json.dumps({"model": args.model, "solver": args.solver_model, **choice, "databases": rows}, indent=1) + "\n", encoding="utf-8")
+        (OUT / f"{args.name}.md").write_text(report(rows, args.per_table), encoding="utf-8")
+    print(f"{sum(r['written'] for r in rows):,} exercises -> out/databases/{args.name}/")
 
 
 def main() -> None:
@@ -237,10 +289,18 @@ def main() -> None:
     parser.add_argument("--model", required=True)
     parser.add_argument("--solver-model", help="a second model that must be able to answer each request with a query; requests it cannot answer are dropped")
     parser.add_argument("--solver-base-url", help="its endpoint, if it is not the same")
-    parser.add_argument("--per-database", type=int, default=40)
+    choice = parser.add_mutually_exclusive_group()
+    choice.add_argument("--per-database", type=int, default=40, help="at most this many exercises of each database, in turn from each template")
+    choice.add_argument("--per-table", type=int, help="instead, at most this many exercises of each table, spread over its templates and columns")
+    parser.add_argument("--name", default="tasks", help="the question set: out/databases/<name>/; give a new name for a new choice")
     parser.add_argument("--only", nargs="+", help="only these databases")
     parser.add_argument("--concurrency", type=int, default=8)
-    asyncio.run(run(parser.parse_args()))
+    args = parser.parse_args()
+    if args.per_table is not None and args.per_table < 1:
+        parser.error("--per-table must be at least 1")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", args.name) or args.name == "exercises":
+        parser.error("--name must be a plain folder name other than `exercises`")
+    asyncio.run(run(args))
 
 
 if __name__ == "__main__":
