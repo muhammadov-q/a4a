@@ -1,0 +1,2255 @@
+{
+ "tasks": "tasks",
+ "zone": "America/Los_Angeles",
+ "machine_zone": "CET/CEST",
+ "questions": [
+  {
+   "id": "dateutil__dateutil-004",
+   "package": "dateutil",
+   "reads": [],
+   "answer": "And the Easter of that year is: 2004-04-11",
+   "code": [
+    "from dateutil.relativedelta import *",
+    "from dateutil.easter import *",
+    "from dateutil.rrule import *",
+    "from dateutil.parser import *",
+    "from datetime import *",
+    "now = parse(\"Sat Oct 11 17:13:46 UTC 2003\")",
+    "today = now.date()",
+    "year = rrule(YEARLY,dtstart=now,bymonth=8,bymonthday=13,byweekday=FR)[0].year",
+    "rdelta = relativedelta(easter(year), today)",
+    "'And the Easter of that year is: %s' % (today + rdelta)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "dateutil__dateutil-017",
+   "package": "dateutil",
+   "reads": [],
+   "answer": "2000-09-16",
+   "code": [
+    "from datetime import *; from dateutil.relativedelta import *",
+    "date(2000, 1, 1)+relativedelta(yearday=260)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "dateutil__dateutil-030",
+   "package": "dateutil",
+   "reads": [],
+   "answer": [
+    "1997-09-02T09:00:00",
+    "1997-09-15T09:00:00",
+    "1997-10-02T09:00:00",
+    "1997-10-15T09:00:00",
+    "1997-11-02T09:00:00"
+   ],
+   "code": [
+    "from datetime import *; from dateutil.relativedelta import *",
+    "from dateutil.rrule import *",
+    "from dateutil.parser import *",
+    "from datetime import *",
+    "list(rrule(MONTHLY, count=5, bymonthday=(2,15),\n           dtstart=parse(\"19970902T090000\")))"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "dateutil__dateutil-040",
+   "package": "dateutil",
+   "reads": [],
+   "answer": [
+    "1998-12-28T09:00:00",
+    "2004-12-27T09:00:00",
+    "2009-12-28T09:00:00"
+   ],
+   "code": [
+    "from datetime import *; from dateutil.relativedelta import *",
+    "from dateutil.rrule import *",
+    "from dateutil.parser import *",
+    "from datetime import *",
+    "list(rrule(WEEKLY, count=3, byweekno=53, byweekday=MO,\n           dtstart=parse(\"19970902T090000\")))"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "dateutil__dateutil-088",
+   "package": "dateutil",
+   "reads": [],
+   "answer": "2003-10-09T00:00:00",
+   "code": [
+    "from datetime import *; from dateutil.relativedelta import *",
+    "from dateutil.rrule import *",
+    "from dateutil.parser import *",
+    "from datetime import *",
+    "from dateutil.parser import *",
+    "from dateutil.tz import *",
+    "from datetime import *",
+    "parse(\"10-09-03\")"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "dateutil__dateutil-112",
+   "package": "dateutil",
+   "reads": [
+    "clock"
+   ],
+   "answer": "UTC",
+   "code": [
+    "from datetime import *; from dateutil.relativedelta import *",
+    "from dateutil.rrule import *",
+    "from dateutil.parser import *",
+    "from datetime import *",
+    "from dateutil.parser import *",
+    "from dateutil.tz import *",
+    "from datetime import *",
+    "from datetime import *",
+    "from dateutil import tz",
+    "datetime.now()",
+    "datetime.now(tz.UTC)",
+    "datetime.now(tz.UTC).tzname()"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "dateutil__dateutil-134",
+   "package": "dateutil",
+   "reads": [],
+   "answer": [
+    "1997-09-02T09:00:00",
+    "1997-09-09T09:00:00",
+    "1997-09-16T09:00:00",
+    "1997-09-23T09:00:00",
+    "1997-09-30T09:00:00",
+    "1997-10-07T09:00:00",
+    "1997-10-14T09:00:00",
+    "1997-10-21T09:00:00",
+    "1997-10-28T09:00:00",
+    "1997-11-04T09:00:00"
+   ],
+   "code": [
+    "from dateutil.rrule import *",
+    "from dateutil.parser import *",
+    "from datetime import *",
+    "list(rrule(WEEKLY, count=10,\n           dtstart=parse(\"19970902T090000\")))"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "dateutil__dateutil-146",
+   "package": "dateutil",
+   "reads": [],
+   "answer": [
+    "1997-06-10T09:00:00",
+    "1997-07-10T09:00:00",
+    "1998-06-10T09:00:00",
+    "1998-07-10T09:00:00"
+   ],
+   "code": [
+    "from dateutil.rrule import *",
+    "from dateutil.parser import *",
+    "from datetime import *",
+    "list(rrule(YEARLY, count=4, bymonth=(6,7),\n           dtstart=parse(\"19970610T090000\")))"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "dateutil__dateutil-160",
+   "package": "dateutil",
+   "reads": [],
+   "answer": [
+    "1997-08-05T09:00:00",
+    "1997-08-10T09:00:00",
+    "1997-08-19T09:00:00",
+    "1997-08-24T09:00:00"
+   ],
+   "code": [
+    "from dateutil.rrule import *",
+    "from dateutil.parser import *",
+    "from datetime import *",
+    "list(rrule(WEEKLY, interval=2, count=4,\n           byweekday=(TU,SU), wkst=MO,\n           dtstart=parse(\"19970805T090000\")))"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "dateutil__dateutil-162",
+   "package": "dateutil",
+   "reads": [],
+   "answer": [
+    "1997-09-02T09:00:00",
+    "1997-09-03T09:00:00",
+    "1997-09-04T09:00:00",
+    "1997-09-05T09:00:00",
+    "1997-09-08T09:00:00"
+   ],
+   "code": [
+    "from dateutil.rrule import *",
+    "from dateutil.parser import *",
+    "from datetime import *",
+    "set = rruleset()",
+    "set.rrule(rrule(DAILY, count=7,\n                dtstart=parse(\"19970902T090000\")))",
+    "set.exrule(rrule(YEARLY, byweekday=(SA,SU),\n                 dtstart=parse(\"19970902T090000\")))",
+    "list(set)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "dateutil__dateutil-168",
+   "package": "dateutil",
+   "reads": [
+    "clock"
+   ],
+   "answer": "UTC",
+   "code": [
+    "from datetime import *",
+    "from dateutil.tz import *",
+    "datetime.now()",
+    "datetime.now(tzutc())",
+    "datetime.now(tzutc()).tzname()"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "fsspec__filesystem_spec-001",
+   "package": "fsspec",
+   "reads": [],
+   "answer": "07",
+   "code": [
+    "name_f = build_name_function(57)",
+    "name_f(7)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "fsspec__filesystem_spec-002",
+   "package": "fsspec",
+   "reads": [],
+   "answer": "31",
+   "code": [
+    "name_f = build_name_function(57)",
+    "name_f(31)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "fsspec__filesystem_spec-003",
+   "package": "fsspec",
+   "reads": [],
+   "answer": "0042",
+   "code": [
+    "build_name_function(1000)(42)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "fsspec__filesystem_spec-004",
+   "package": "fsspec",
+   "reads": [],
+   "answer": "042",
+   "code": [
+    "build_name_function(999)(42)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "fsspec__filesystem_spec-005",
+   "package": "fsspec",
+   "reads": [],
+   "answer": "0",
+   "code": [
+    "build_name_function(0)(0)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "huggingface__huggingface_hub-006",
+   "package": "huggingface_hub",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "from huggingface_hub import HfApi",
+    "api = HfApi()",
+    "future = api.run_as_future(api.whoami) # instant",
+    "future.done()"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "huggingface__huggingface_hub-012",
+   "package": "huggingface_hub",
+   "reads": [],
+   "answer": [
+    {
+     "name": "my-cool-model",
+     "results": [
+      {
+       "task": {
+        "type": "image-classification"
+       },
+       "dataset": {
+        "name": "Beans",
+        "type": "beans"
+       },
+       "metrics": [
+        {
+         "type": "accuracy",
+         "value": 0.9
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "code": [
+    "from huggingface_hub.repocard_data import eval_results_to_model_index, EvalResult",
+    "eval_results = [\n    EvalResult(\n        task_type=\"image-classification\",  # Required\n        dataset_type=\"beans\",  # Required\n        dataset_name=\"Beans\",  # Required\n        metric_type=\"accuracy\",  # Required\n        metric_value=0.9,  # Required\n    )\n]",
+    "eval_results_to_model_index(\"my-cool-model\", eval_results)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "jaraco__zipp-014",
+   "package": "zipp",
+   "reads": [],
+   "answer": "b",
+   "code": [
+    "data = io.BytesIO()",
+    "zf = zipfile.ZipFile(data, 'w')",
+    "zf.writestr('a.txt', 'content of a')",
+    "zf.writestr('b/c.txt', 'content of c')",
+    "zf.writestr('b/d/e.txt', 'content of e')",
+    "zf.filename = 'mem/abcde.zip'",
+    "path = Path(zf)",
+    "a, b = path.iterdir()",
+    "b.name"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "jaraco__zipp-033",
+   "package": "zipp",
+   "reads": [],
+   "answer": "a[^/]txt",
+   "code": [
+    "t = Translator()",
+    "t.translate_core('a?txt')"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "jaraco__zipp-034",
+   "package": "zipp",
+   "reads": [],
+   "answer": ".*/[^/][^/]*",
+   "code": [
+    "t = Translator()",
+    "t.translate_core('a?txt')",
+    "t.translate_core('**/*').replace('\\\\\\\\', '')"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "jmespath__jmespath.py-001",
+   "package": "jmespath",
+   "reads": [],
+   "answer": "baz",
+   "code": [
+    "import jmespath",
+    "import jmespath",
+    "expression = jmespath.compile('foo.bar')",
+    "expression.search({'foo': {'bar': 'baz'}})"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "jmespath__jmespath.py-002",
+   "package": "jmespath",
+   "reads": [],
+   "answer": "other",
+   "code": [
+    "import jmespath",
+    "import jmespath",
+    "expression = jmespath.compile('foo.bar')",
+    "expression.search({'foo': {'bar': 'baz'}})",
+    "expression.search({'foo': {'bar': 'other'}})"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "modelcontextprotocol__python-sdk-001",
+   "package": "mcp",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "contains_path_traversal(\"a/b/c\")"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "modelcontextprotocol__python-sdk-002",
+   "package": "mcp",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "contains_path_traversal(\"../etc\")"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "modelcontextprotocol__python-sdk-003",
+   "package": "mcp",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "contains_path_traversal(\"a/../../b\")"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "modelcontextprotocol__python-sdk-004",
+   "package": "mcp",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "contains_path_traversal(\"a/../b\")"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "modelcontextprotocol__python-sdk-005",
+   "package": "mcp",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "contains_path_traversal(\"1.0..2.0\")"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "modelcontextprotocol__python-sdk-007",
+   "package": "mcp",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "is_absolute_path(\"relative/path\")"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "modelcontextprotocol__python-sdk-008",
+   "package": "mcp",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "is_absolute_path(\"/etc/passwd\")"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "modelcontextprotocol__python-sdk-010",
+   "package": "mcp",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "is_absolute_path(\"\")"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "modelcontextprotocol__python-sdk-012",
+   "package": "mcp",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "UriTemplate.is_template(\"file://docs/{name}\")"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "modelcontextprotocol__python-sdk-014",
+   "package": "mcp",
+   "reads": [],
+   "answer": "file://docs/hello%20world.txt",
+   "code": [
+    "t = UriTemplate.parse(\"file://docs/{name}\")",
+    "t.expand({\"name\": \"hello world.txt\"})"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "modelcontextprotocol__python-sdk-015",
+   "package": "mcp",
+   "reads": [],
+   "answer": "file://docs/src/main.py",
+   "code": [
+    "t = UriTemplate.parse(\"file://docs/{name}\")",
+    "t.expand({\"name\": \"hello world.txt\"})",
+    "t = UriTemplate.parse(\"file://docs/{+path}\")",
+    "t.expand({\"path\": \"src/main.py\"})"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "modelcontextprotocol__python-sdk-018",
+   "package": "mcp",
+   "reads": [],
+   "answer": {
+    "name": "readme.txt"
+   },
+   "code": [
+    "t = UriTemplate.parse(\"file://docs/{name}\")",
+    "t.match(\"file://docs/readme.txt\")"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "modelcontextprotocol__python-sdk-019",
+   "package": "mcp",
+   "reads": [],
+   "answer": {
+    "name": "hello world.txt"
+   },
+   "code": [
+    "t = UriTemplate.parse(\"file://docs/{name}\")",
+    "t.match(\"file://docs/readme.txt\")",
+    "t.match(\"file://docs/hello%20world.txt\")"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "modelcontextprotocol__python-sdk-020",
+   "package": "mcp",
+   "reads": [],
+   "answer": {
+    "path": "src/main.py"
+   },
+   "code": [
+    "t = UriTemplate.parse(\"file://docs/{name}\")",
+    "t.match(\"file://docs/readme.txt\")",
+    "t.match(\"file://docs/hello%20world.txt\")",
+    "t = UriTemplate.parse(\"file://docs/{+path}\")",
+    "t.match(\"file://docs/src/main.py\")"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "modelcontextprotocol__python-sdk-021",
+   "package": "mcp",
+   "reads": [],
+   "answer": {
+    "path": [
+     "a",
+     "b",
+     "c"
+    ]
+   },
+   "code": [
+    "t = UriTemplate.parse(\"file://docs/{name}\")",
+    "t.match(\"file://docs/readme.txt\")",
+    "t.match(\"file://docs/hello%20world.txt\")",
+    "t = UriTemplate.parse(\"file://docs/{+path}\")",
+    "t.match(\"file://docs/src/main.py\")",
+    "t = UriTemplate.parse(\"/files{/path*}\")",
+    "t.match(\"/files/a/b/c\")"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "more-itertools__more-itertools-015",
+   "package": "more_itertools",
+   "reads": [],
+   "answer": "a",
+   "code": [
+    "p = peekable(['a', 'b'])",
+    "p.peek()"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "more-itertools__more-itertools-017",
+   "package": "more_itertools",
+   "reads": [],
+   "answer": "hi",
+   "code": [
+    "p = peekable(['a', 'b'])",
+    "p.peek()",
+    "p = peekable([])",
+    "p.peek('hi')"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "more-itertools__more-itertools-108",
+   "package": "more_itertools",
+   "reads": [],
+   "answer": [
+    4,
+    5,
+    6
+   ],
+   "code": [
+    "group_1, group_2 = divide(2, [1, 2, 3, 4, 5, 6])",
+    "list(group_2)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "more-itertools__more-itertools-116",
+   "package": "more_itertools",
+   "reads": [],
+   "answer": [
+    {
+     "a": 1
+    }
+   ],
+   "code": [
+    "obj = (1, 2, 3)",
+    "obj = 1",
+    "obj = None",
+    "obj = 'foo'",
+    "obj = {'a': 1}",
+    "list(always_iterable(obj, base_type=dict))  # Treat dicts as a unit"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "more-itertools__more-itertools-146",
+   "package": "more_itertools",
+   "reads": [],
+   "answer": [
+    "0",
+    "1",
+    "2"
+   ],
+   "code": [
+    "from itertools import count",
+    "it = seekable((str(n) for n in count()))",
+    "it.seek(0)",
+    "next(it), next(it), next(it)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "more-itertools__more-itertools-148",
+   "package": "more_itertools",
+   "reads": [],
+   "answer": [],
+   "code": [
+    "from itertools import count",
+    "it = seekable((str(n) for n in count()))",
+    "it.seek(0)",
+    "it = seekable((str(n) for n in range(20)))",
+    "it.seek(10)",
+    "it.seek(20)  # Seeking past the end of the source isn't a problem",
+    "list(it)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "more-itertools__more-itertools-150",
+   "package": "more_itertools",
+   "reads": [],
+   "answer": [
+    "0",
+    "1",
+    "2"
+   ],
+   "code": [
+    "from itertools import count",
+    "it = seekable((str(n) for n in count()))",
+    "it.seek(0)",
+    "it = seekable((str(n) for n in range(20)))",
+    "it.seek(10)",
+    "it.seek(20)  # Seeking past the end of the source isn't a problem",
+    "it.seek(0)  # Resetting works even after hitting the end",
+    "it = seekable((str(n) for n in range(20)))",
+    "next(it), next(it), next(it)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "more-itertools__more-itertools-155",
+   "package": "more_itertools",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "exactly_n([True, True, False], 1)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "more-itertools__more-itertools-177",
+   "package": "more_itertools",
+   "reads": [],
+   "answer": 1,
+   "code": [
+    "only([1])"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "more-itertools__more-itertools-182",
+   "package": "more_itertools",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "iequals(\"abc\", \"acb\")"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "more-itertools__more-itertools-189",
+   "package": "more_itertools",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "is_sorted(['1', '2', '3', '4', '5'], key=int)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "more-itertools__more-itertools-206",
+   "package": "more_itertools",
+   "reads": [],
+   "answer": 42,
+   "code": [
+    "product_index([8, 2], range(10), range(5))"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "more-itertools__more-itertools-223",
+   "package": "more_itertools",
+   "reads": [],
+   "answer": [
+    "a",
+    "a",
+    "b",
+    "b",
+    "c",
+    "c",
+    "a",
+    "a"
+   ],
+   "code": [
+    "list(duplicates_justseen('AaaBbbCccAaa', str.lower))"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "more-itertools__more-itertools-240",
+   "package": "more_itertools",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "import cmath",
+    "xarr = [1, 2-1j, -1j, -1+2j]  # time domain",
+    "Xarr = [2, -2-2j, -2j, 4+4j]  # frequency domain",
+    "all(map(cmath.isclose, dft(xarr), Xarr))"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "more-itertools__more-itertools-252",
+   "package": "more_itertools",
+   "reads": [],
+   "answer": "knn",
+   "code": [
+    "models =   ['svm', 'random forest', 'knn', 'na\u00efve bayes']",
+    "accuracy = [  68,        61,          84,       72      ]",
+    "models[argmax(accuracy)]"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "more-itertools__more-itertools-257",
+   "package": "more_itertools",
+   "reads": [],
+   "answer": 10,
+   "code": [
+    "p = peekable([1, 2, 3])",
+    "p.prepend(10, 11, 12)",
+    "next(p)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "more-itertools__more-itertools-300",
+   "package": "more_itertools",
+   "reads": [],
+   "answer": [
+    [
+     "A",
+     "B",
+     "C"
+    ],
+    [
+     "B",
+     "C",
+     "D"
+    ],
+    [
+     "C",
+     "D",
+     "E"
+    ]
+   ],
+   "code": [
+    "list(triplewise('ABCDE'))"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "more-itertools__more-itertools-316",
+   "package": "more_itertools",
+   "reads": [],
+   "answer": [
+    [
+     0,
+     1,
+     2
+    ],
+    [
+     3,
+     4,
+     5
+    ]
+   ],
+   "code": [
+    "matrix = [(0, 1), (2, 3), (4, 5)]",
+    "matrix = [(0, 1), (2, 3), (4, 5)]    # Start with a 3 x 2 matrix",
+    "list(reshape(matrix, (2, 3)))        # Make a 2 x 3 matrix"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "more-itertools__more-itertools-323",
+   "package": "more_itertools",
+   "reads": [],
+   "answer": [
+    3,
+    -8,
+    -17
+   ],
+   "code": [
+    "coefficients = [1, -4, -17, 60]",
+    "derivative_coefficients = polynomial_derivative(coefficients)",
+    "derivative_coefficients"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-037",
+   "package": "networkx",
+   "reads": [],
+   "answer": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   "code": [
+    "G = nx.path_graph(4)",
+    "G.degree(0)  # node 0 with degree 1",
+    "list(G.degree([0, 1]))"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-096",
+   "package": "networkx",
+   "reads": [],
+   "answer": [
+    [
+     1,
+     3,
+     {
+      "weight": 0.5
+     }
+    ]
+   ],
+   "code": [
+    "from networkx.algorithms import bipartite",
+    "B = nx.path_graph(4)",
+    "G = bipartite.weighted_projected_graph(B, [1, 3])",
+    "G = bipartite.weighted_projected_graph(B, [1, 3], ratio=True)",
+    "list(G.edges(data=True))"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-097",
+   "package": "networkx",
+   "reads": [],
+   "answer": [
+    0,
+    2,
+    4,
+    5
+   ],
+   "code": [
+    "from networkx.algorithms import bipartite",
+    "B = nx.path_graph(5)",
+    "B.add_edge(1, 5)",
+    "G = bipartite.collaboration_weighted_projected_graph(B, [0, 2, 4, 5])",
+    "list(G)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-119",
+   "package": "networkx",
+   "reads": [],
+   "answer": 0.5,
+   "code": [
+    "G = nx.DiGraph()",
+    "G.add_edges_from([(1, 2), (1, 3)])",
+    "nx.local_reaching_centrality(G, 3)",
+    "G.add_edge(3, 2)",
+    "nx.local_reaching_centrality(G, 3)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-141",
+   "package": "networkx",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "G = nx.complete_graph(5)",
+    "k1 = nx.generalized_degree(G, 0)",
+    "sum([k * v for k, v in k1.items()]) / 2 == nx.triangles(G, 0)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-150",
+   "package": "networkx",
+   "reads": [],
+   "answer": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "code": [
+    "G = nx.complete_graph(5)",
+    "K5 = nx.convert_node_labels_to_integers(G, first_label=2)",
+    "G.add_edges_from(K5.edges())",
+    "c = list(nx.community.k_clique_communities(G, 4))",
+    "sorted(list(c[0]))"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-151",
+   "package": "networkx",
+   "reads": [],
+   "answer": [],
+   "code": [
+    "G = nx.complete_graph(5)",
+    "K5 = nx.convert_node_labels_to_integers(G, first_label=2)",
+    "G.add_edges_from(K5.edges())",
+    "list(nx.community.k_clique_communities(G, 6))"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-156",
+   "package": "networkx",
+   "reads": [],
+   "answer": [
+    [
+     0,
+     4,
+     5,
+     7,
+     9
+    ],
+    [
+     1,
+     2,
+     3,
+     6,
+     8
+    ]
+   ],
+   "code": [
+    "import networkx as nx",
+    "G = nx.petersen_graph()",
+    "nx.community.louvain_communities(G, seed=111)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-161",
+   "package": "networkx",
+   "reads": [],
+   "answer": 0.35714285714285715,
+   "code": [
+    "G = nx.barbell_graph(3, 0)",
+    "nx.community.modularity(G, [{0, 1, 2}, {3, 4, 5}])"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-162",
+   "package": "networkx",
+   "reads": [],
+   "answer": 0.35714285714285715,
+   "code": [
+    "G = nx.barbell_graph(3, 0)",
+    "nx.community.modularity(G, [{0, 1, 2}, {3, 4, 5}])",
+    "nx.community.modularity(G, nx.community.label_propagation_communities(G))"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-165",
+   "package": "networkx",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "G = nx.path_graph(4)",
+    "nx.is_biconnected(G)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-166",
+   "package": "networkx",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "G = nx.path_graph(4)",
+    "nx.is_biconnected(G)",
+    "G.add_edge(0, 3)",
+    "nx.is_biconnected(G)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-169",
+   "package": "networkx",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "G = nx.barbell_graph(4, 2)",
+    "nx.is_biconnected(G)",
+    "G.add_edge(2, 8)",
+    "nx.is_biconnected(G)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-170",
+   "package": "networkx",
+   "reads": [],
+   "answer": 1,
+   "code": [
+    "G = nx.barbell_graph(4, 2)",
+    "nx.is_biconnected(G)",
+    "bicomponents_edges = list(nx.biconnected_component_edges(G))",
+    "G.add_edge(2, 8)",
+    "nx.is_biconnected(G)",
+    "bicomponents_edges = list(nx.biconnected_component_edges(G))",
+    "len(bicomponents_edges)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-174",
+   "package": "networkx",
+   "reads": [],
+   "answer": 1,
+   "code": [
+    "G = nx.lollipop_graph(5, 1)",
+    "nx.is_biconnected(G)",
+    "bicomponents = list(nx.biconnected_components(G))",
+    "G.add_edge(0, 5)",
+    "nx.is_biconnected(G)",
+    "bicomponents = list(nx.biconnected_components(G))",
+    "len(bicomponents)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-175",
+   "package": "networkx",
+   "reads": [],
+   "answer": [
+    5,
+    2
+   ],
+   "code": [
+    "G = nx.lollipop_graph(5, 1)",
+    "nx.is_biconnected(G)",
+    "G.add_edge(0, 5)",
+    "nx.is_biconnected(G)",
+    "G.remove_edge(0, 5)",
+    "[len(c) for c in sorted(nx.biconnected_components(G), key=len, reverse=True)]"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-176",
+   "package": "networkx",
+   "reads": [],
+   "answer": 5,
+   "code": [
+    "G = nx.lollipop_graph(5, 1)",
+    "nx.is_biconnected(G)",
+    "G.add_edge(0, 5)",
+    "nx.is_biconnected(G)",
+    "G.remove_edge(0, 5)",
+    "Gc = max(nx.biconnected_components(G), key=len)",
+    "len(Gc)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-178",
+   "package": "networkx",
+   "reads": [],
+   "answer": [],
+   "code": [
+    "G = nx.barbell_graph(4, 2)",
+    "nx.is_biconnected(G)",
+    "G.add_edge(2, 8)",
+    "nx.is_biconnected(G)",
+    "list(nx.articulation_points(G))"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-215",
+   "package": "networkx",
+   "reads": [],
+   "answer": 5,
+   "code": [
+    "G = nx.icosahedral_graph()",
+    "len(nx.minimum_node_cut(G, 3, 7))"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "networkx__networkx-253",
+   "package": "networkx",
+   "reads": [],
+   "answer": [
+    [
+     1,
+     7
+    ]
+   ],
+   "code": [
+    "G = nx.path_graph((1, 2, 3, 4, 5, 6, 7))",
+    "sorted(greedy_k_edge_augmentation(G, k=2))"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "oauthlib__oauthlib-001",
+   "package": "oauthlib",
+   "reads": [],
+   "answer": "grant_type=client_credentials&scope=hello+world",
+   "code": [
+    "from oauthlib.oauth2 import BackendApplicationClient",
+    "client = BackendApplicationClient('your_id')",
+    "client.prepare_request_body(scope=['hello', 'world'])"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__jinja-002",
+   "package": "jinja2",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "env = Environment()",
+    "expr = env.compile_expression('foo == 42')",
+    "expr(foo=23)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__jinja-003",
+   "package": "jinja2",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "env = Environment()",
+    "expr = env.compile_expression('foo == 42')",
+    "expr(foo=42)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__jinja-004",
+   "package": "jinja2",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "env = Environment()",
+    "env.compile_expression('var')() is None"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__jinja-009",
+   "package": "jinja2",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "from jinja2 import Environment, meta",
+    "env = Environment()",
+    "ast = env.parse('{% set foo = 42 %}{{ bar + foo }}')",
+    "meta.find_undeclared_variables(ast) == {'bar'}"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__jinja-016",
+   "package": "jinja2",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "from jinja2.sandbox import is_internal_attribute",
+    "is_internal_attribute(str, \"mro\")"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__jinja-017",
+   "package": "jinja2",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "from jinja2.sandbox import is_internal_attribute",
+    "is_internal_attribute(str, \"upper\")"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__jinja-018",
+   "package": "jinja2",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "modifies_known_mutable({}, \"clear\")"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__jinja-019",
+   "package": "jinja2",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "modifies_known_mutable({}, \"keys\")"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__jinja-022",
+   "package": "jinja2",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "modifies_known_mutable(\"foo\", \"upper\")"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-004",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": "/foo",
+   "code": [
+    "from werkzeug.test import create_environ",
+    "environ = create_environ('/foo', 'http://localhost:8080/')",
+    "from werkzeug.wrappers import Request",
+    "request = Request(environ)",
+    "request.path"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-005",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": "",
+   "code": [
+    "from werkzeug.test import create_environ",
+    "environ = create_environ('/foo', 'http://localhost:8080/')",
+    "from werkzeug.wrappers import Request",
+    "request = Request(environ)",
+    "request.script_root"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-007",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": "http://localhost:8080/foo",
+   "code": [
+    "from werkzeug.test import create_environ",
+    "environ = create_environ('/foo', 'http://localhost:8080/')",
+    "from werkzeug.wrappers import Request",
+    "request = Request(environ)",
+    "request.url"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-008",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": "GET",
+   "code": [
+    "from werkzeug.test import create_environ",
+    "environ = create_environ('/foo', 'http://localhost:8080/')",
+    "from werkzeug.wrappers import Request",
+    "request = Request(environ)",
+    "request.method"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-009",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": "POST",
+   "code": [
+    "from werkzeug.test import create_environ",
+    "environ = create_environ('/foo', 'http://localhost:8080/')",
+    "from werkzeug.wrappers import Request",
+    "request = Request(environ)",
+    "from io import StringIO",
+    "data = \"name=this+is+encoded+form+data&another_key=another+one\"",
+    "request = Request.from_values(query_string='foo=bar&blah=blafasel',\n   content_length=len(data), input_stream=StringIO(data),\n   content_type='application/x-www-form-urlencoded',\n   method='POST')",
+    "request.method"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-012",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": "application/x-www-form-urlencoded",
+   "code": [
+    "from werkzeug.test import create_environ",
+    "environ = create_environ('/foo', 'http://localhost:8080/')",
+    "from werkzeug.wrappers import Request",
+    "request = Request(environ)",
+    "from io import StringIO",
+    "data = \"name=this+is+encoded+form+data&another_key=another+one\"",
+    "request = Request.from_values(query_string='foo=bar&blah=blafasel',\n   content_length=len(data), input_stream=StringIO(data),\n   content_type='application/x-www-form-urlencoded',\n   method='POST')",
+    "request.args.keys()",
+    "request.headers['Content-Type']"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-025",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": "text/plain; charset=utf-8",
+   "code": [
+    "from werkzeug.wrappers import Response",
+    "response = Response(\"Hello World!\")",
+    "response.headers['content-type']"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-026",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": "200 OK",
+   "code": [
+    "from werkzeug.wrappers import Response",
+    "response = Response(\"Hello World!\")",
+    "response.headers['content-length'] = len(response.data)",
+    "response.status"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-027",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": 404,
+   "code": [
+    "from werkzeug.wrappers import Response",
+    "response = Response(\"Hello World!\")",
+    "response.headers['content-length'] = len(response.data)",
+    "response.status = '404 Not Found'",
+    "response.status_code"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-028",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": 12,
+   "code": [
+    "from werkzeug.wrappers import Response",
+    "response = Response(\"Hello World!\")",
+    "response.headers['content-length'] = len(response.data)",
+    "response.status = '404 Not Found'",
+    "response.status_code = 400",
+    "response.content_length"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-032",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": "b",
+   "code": [
+    "d = MultiDict([('a', 'b'), ('a', 'c')])",
+    "d['a']"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-033",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": [
+    "b",
+    "c"
+   ],
+   "code": [
+    "d = MultiDict([('a', 'b'), ('a', 'c')])",
+    "d.getlist('a')"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-034",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "d = MultiDict([('a', 'b'), ('a', 'c')])",
+    "d.getlist('a')",
+    "'a' in d"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-038",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": [
+    "1",
+    "2"
+   ],
+   "code": [
+    "d = MultiDict()",
+    "d.setlist('foo', ['1', '2'])",
+    "d.getlist('foo')"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-040",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "d = MultiDict({\"foo\": [1, 2, 3]})",
+    "d.pop(\"foo\")",
+    "\"foo\" in d"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pallets__werkzeug-041",
+   "package": "werkzeug",
+   "reads": [],
+   "answer": [
+    "index",
+    {}
+   ],
+   "code": [
+    "m = Map([\n    Rule('/', endpoint='index'),\n    Rule('/downloads/', endpoint='downloads/index'),\n    Rule('/downloads/<int:id>', endpoint='downloads/show')\n])",
+    "urls = m.bind(\"example.com\", \"/\")",
+    "urls.match(\"/\", \"GET\")"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "psf__requests-005",
+   "package": "requests",
+   "reads": [],
+   "answer": [
+    [
+     "key",
+     "val"
+    ]
+   ],
+   "code": [
+    "to_key_val_list({'key': 'val'})"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "psf__requests-006",
+   "package": "requests",
+   "reads": [],
+   "answer": [
+    "token",
+    "quoted value"
+   ],
+   "code": [
+    "parse_list_header('token, \"quoted value\"')"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "psf__requests-007",
+   "package": "requests",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "d = parse_dict_header('foo=\"is a fish\", bar=\"as well\"')",
+    "type(d) is dict"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "psf__requests-008",
+   "package": "requests",
+   "reads": [],
+   "answer": [
+    [
+     "bar",
+     "as well"
+    ],
+    [
+     "foo",
+     "is a fish"
+    ]
+   ],
+   "code": [
+    "d = parse_dict_header('foo=\"is a fish\", bar=\"as well\"')",
+    "sorted(d.items())"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pyasn1__pyasn1-001",
+   "package": "pyasn1",
+   "reads": [],
+   "answer": "c",
+   "code": [
+    "nv = NamedValues('a', 'b', ('c', 0), d=1)",
+    "nv[0]"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__distlib-001",
+   "package": "distlib",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "from distlib.markers import interpret",
+    "interpret('python_version >= \"1.0\"')"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__distlib-002",
+   "package": "distlib",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "from distlib.markers import interpret",
+    "interpret('python_version >= \"1.0\"', {'python_version': '0.5'})"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__distlib-003",
+   "package": "distlib",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "from distlib.version import NormalizedVersion",
+    "v1 = NormalizedVersion('1.0')",
+    "v2 = NormalizedVersion('1.0a1')",
+    "v3 = NormalizedVersion('1.0b1')",
+    "v4 = NormalizedVersion('1.0c1')",
+    "v5 = NormalizedVersion('1.0.post1')",
+    "v2 < v3 < v4 < v1 < v5"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-016",
+   "package": "packaging",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "from packaging.specifiers import SpecifierSet",
+    "from packaging.version import Version",
+    "r = SpecifierSet(\">=1.0,<2.0\").to_range()",
+    "Version(\"1.5\") in r"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-017",
+   "package": "packaging",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "from packaging.specifiers import SpecifierSet",
+    "from packaging.version import Version",
+    "r = SpecifierSet(\">=1.0,<2.0\").to_range()",
+    "Version(\"2.0\") in r"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-018",
+   "package": "packaging",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "from packaging.specifiers import SpecifierSet",
+    "r = SpecifierSet(\">=1.0,<2.0\").to_range()",
+    "a = SpecifierSet(\">=1.0\").to_range()",
+    "b = SpecifierSet(\"<2.0\").to_range()",
+    "a & b == r"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-023",
+   "package": "packaging",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "from packaging.specifiers import SpecifierSet",
+    "SpecifierSet(\">=2.0,<1.0\").to_range().is_empty"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-027",
+   "package": "packaging",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "from packaging.specifiers import SpecifierSet",
+    "\"1.0.post1\" in SpecifierSet(\">1.0,<=2.0\").to_range()"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-033",
+   "package": "packaging",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "from packaging.specifiers import SpecifierSet",
+    "base = SpecifierSet(\">=1.0\").to_range()",
+    "excluded = SpecifierSet(\">=2.0b1\").to_range()",
+    "(base - excluded) == (base & ~excluded)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-037",
+   "package": "packaging",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "from packaging.specifiers import SpecifierSet",
+    "a = SpecifierSet(\">=1.0\").to_range()",
+    "b = SpecifierSet(\"<2.0\").to_range()",
+    "a = SpecifierSet(\">=1.0\").to_range()",
+    "b = SpecifierSet(\">=2.0b1\").to_range()",
+    "from packaging.specifiers import SpecifierSet",
+    "a = SpecifierSet(\">=1.0\").to_range()",
+    "b = SpecifierSet(\">=1.0a1\").to_range()",
+    "a.is_subset(b)",
+    "b.is_superset(a)",
+    "a.is_disjoint(b)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-043",
+   "package": "packaging",
+   "reads": [],
+   "answer": [],
+   "code": [
+    "from packaging.specifiers import SpecifierSet",
+    "from packaging.specifiers import SpecifierSet",
+    "no_pre = SpecifierSet(\">=1.0,<2.0\", prereleases=False).to_range()",
+    "snapped_pre = no_pre.snap_bounds([\"1.5a1\"])",
+    "list(snapped_pre.filter([\"1.5a1\"]))"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-047",
+   "package": "packaging",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "from packaging.specifiers import SpecifierSet",
+    "r = SpecifierSet(\">=1.0,<2.0\").to_range()",
+    "from packaging.specifiers import SpecifierSet",
+    "r = SpecifierSet(\">=2\").to_range()",
+    "(r | ~r).to_specifier_set() is None"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-049",
+   "package": "packaging",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "from packaging.specifiers import SpecifierSet",
+    "from packaging.specifiers import SpecifierSet",
+    "far = SpecifierSet(\"==1.*\").to_range() | SpecifierSet(\"==1000000.*\").to_range()",
+    "far.to_specifier_set() is None"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-054",
+   "package": "packaging",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "from packaging.ranges import VersionRange",
+    "f = VersionRange.full()",
+    "(f & ~f) == VersionRange.empty()"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-056",
+   "package": "packaging",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "from packaging.ranges import VersionRange",
+    "from packaging.specifiers import SpecifierSet",
+    "from packaging.specifiers import SpecifierSet",
+    "f = VersionRange.full()",
+    "d = f - SpecifierSet(\">=1.0\").to_range()",
+    "\"wat\" in (d | SpecifierSet(\">=0.5\").to_range())"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-057",
+   "package": "packaging",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "from packaging.ranges import VersionRange",
+    "from packaging.specifiers import SpecifierSet",
+    "from packaging.specifiers import SpecifierSet",
+    "f = VersionRange.full()",
+    "d = f - SpecifierSet(\">=1.0\").to_range()",
+    "d == f & ~SpecifierSet(\">=1.0\").to_range()"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-071",
+   "package": "packaging",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "from packaging.specifiers import Specifier, SpecifierSet",
+    "from packaging.version import Version",
+    "spec1 = SpecifierSet(\"~=1.0\")",
+    "spec2 = SpecifierSet(\">=1.0\")",
+    "combined_spec = spec1 & spec2",
+    "combined_spec &= \"!=1.1\"",
+    "v1 = Version(\"1.0a5\")",
+    "v1 in combined_spec"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-072",
+   "package": "packaging",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "from packaging.specifiers import Specifier, SpecifierSet",
+    "from packaging.version import Version",
+    "spec1 = SpecifierSet(\"~=1.0\")",
+    "spec2 = SpecifierSet(\">=1.0\")",
+    "combined_spec = spec1 & spec2",
+    "combined_spec &= \"!=1.1\"",
+    "v2 = Version(\"1.0\")",
+    "v2 in combined_spec"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-088",
+   "package": "packaging",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "from packaging.version import Version, parse",
+    "v2 = Version(\"1.0\")",
+    "v2.is_prerelease"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-095",
+   "package": "packaging",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "from packaging.markers import Marker, prepare_environment",
+    "environment = prepare_environment({\"extra\": \"Fancy.Feature\"})",
+    "Marker('extra == \"fancy-feature\"').evaluate_prepared(environment)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-104",
+   "package": "packaging",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "a = VersionRange.singleton(\"1.0\")",
+    "b = VersionRange.singleton(\"2.0\")",
+    "\"1.5\" in a.union(b)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-117",
+   "package": "packaging",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "\"1.0.0\" in Specifier(\">=1.2.3\")"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-128",
+   "package": "packaging",
+   "reads": [],
+   "answer": [
+    "1.3",
+    "1.5a1"
+   ],
+   "code": [
+    "list(Specifier(\">=1.2.3\", prereleases=True).filter([\"1.3\", \"1.5a1\"]))"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-156",
+   "package": "packaging",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "SpecifierSet(\">=1.0.0,!=1.0.1\").contains(\"1.3.0a1\", prereleases=True)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-159",
+   "package": "packaging",
+   "reads": [],
+   "answer": [
+    "1.3",
+    "1.5a1"
+   ],
+   "code": [
+    "list(SpecifierSet(\">=1.2.3\").filter([\"1.3\", \"1.5a1\"], prereleases=True))"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-170",
+   "package": "packaging",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "from packaging.utils import canonicalize_name, is_normalized_name",
+    "is_normalized_name(\"requests\")"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-178",
+   "package": "packaging",
+   "reads": [],
+   "answer": "1.4",
+   "code": [
+    "from packaging.utils import canonicalize_version",
+    "canonicalize_version('1.4.0.0.0')"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-180",
+   "package": "packaging",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "from packaging.utils import parse_wheel_filename",
+    "from packaging.version import Version",
+    "name, ver, build, tags = parse_wheel_filename(\"foo-1.0-py3-none-any.whl\")",
+    "ver == Version('1.0')"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-185",
+   "package": "packaging",
+   "reads": [],
+   "answer": "a",
+   "code": [
+    "normalize_pre('alpha')"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-196",
+   "package": "packaging",
+   "reads": [],
+   "answer": "1.0a5",
+   "code": [
+    "str(Version(\"1.0a5\"))"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "pypa__packaging-224",
+   "package": "packaging",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "Version(\"1.2.3.post1\").is_postrelease"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "python-attrs__attrs-021",
+   "package": "attrs",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "import attrs",
+    "C1 = attrs.make_class(\"C1\", [\"a\"])",
+    "C2 = attrs.make_class(\"C2\", [\"a\"])",
+    "i1 = C1(1)",
+    "i2 = C2(1)",
+    "i1.a == i2.a"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "python-jsonschema__jsonschema-001",
+   "package": "jsonschema",
+   "reads": [],
+   "answer": "11 is not of type 'array'",
+   "code": [
+    "from jsonschema import Draft202012Validator",
+    "from jsonschema.exceptions import best_match",
+    "schema = {\n    \"type\": \"array\",\n    \"minItems\": 3,\n}",
+    "best_match(Draft202012Validator(schema).iter_errors(11)).message"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "python__importlib_metadata-011",
+   "package": "importlib_metadata",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "import collections.abc",
+    "pkgs = packages_distributions()",
+    "all(isinstance(dist, collections.abc.Sequence) for dist in pkgs.values())"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "python__importlib_metadata-012",
+   "package": "importlib_metadata",
+   "reads": [],
+   "answer": "foo",
+   "code": [
+    "_get_toplevel_name(PackagePath('foo.py'))"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "python__importlib_metadata-013",
+   "package": "importlib_metadata",
+   "reads": [],
+   "answer": "foo",
+   "code": [
+    "_get_toplevel_name(PackagePath('foo'))"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "python__importlib_metadata-017",
+   "package": "importlib_metadata",
+   "reads": [],
+   "answer": "foo.dist-info",
+   "code": [
+    "_get_toplevel_name(PackagePath('foo.dist-info'))"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "python__typing_extensions-002",
+   "package": "typing_extensions",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "from typing_extensions import Protocol, is_protocol",
+    "is_protocol(int)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "stub42__pytz-022",
+   "package": "pytz",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "utc is UTC is timezone('UTC')"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "stub42__pytz-026",
+   "package": "pytz",
+   "reads": [
+    "clock"
+   ],
+   "answer": "0:00:00",
+   "code": [
+    "two = FixedOffset(1380)",
+    "str(two.dst(datetime.datetime.now()))"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "sybrenstuvel__python-rsa-001",
+   "package": "rsa",
+   "reads": [],
+   "answer": "hello Bob!",
+   "code": [
+    "import rsa",
+    "import rsa",
+    "import rsa",
+    "import rsa",
+    "(bob_pub, bob_priv) = rsa.newkeys(512)",
+    "message = 'hello Bob!'.encode('utf8')",
+    "import rsa",
+    "crypto = rsa.encrypt(message, bob_pub)",
+    "message = rsa.decrypt(crypto, bob_priv)",
+    "message.decode('utf8')"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "sybrenstuvel__python-rsa-008",
+   "package": "rsa",
+   "reads": [],
+   "answer": 15,
+   "code": [
+    "ceil_div(100, 7)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "sybrenstuvel__python-rsa-009",
+   "package": "rsa",
+   "reads": [],
+   "answer": 10,
+   "code": [
+    "ceil_div(100, 10)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "sybrenstuvel__python-rsa-010",
+   "package": "rsa",
+   "reads": [],
+   "answer": 1,
+   "code": [
+    "ceil_div(1, 4)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "sybrenstuvel__python-rsa-011",
+   "package": "rsa",
+   "reads": [],
+   "answer": 3,
+   "code": [
+    "inverse(7, 4)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "sybrenstuvel__python-rsa-012",
+   "package": "rsa",
+   "reads": [],
+   "answer": 1,
+   "code": [
+    "(inverse(143, 4) * 143) % 4"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "sybrenstuvel__python-rsa-016",
+   "package": "rsa",
+   "reads": [],
+   "answer": 5,
+   "code": [
+    "key = PublicKey(5, 3)",
+    "key.n"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "sybrenstuvel__python-rsa-017",
+   "package": "rsa",
+   "reads": [],
+   "answer": 5,
+   "code": [
+    "key = PublicKey(5, 3)",
+    "key['n']"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "sybrenstuvel__python-rsa-019",
+   "package": "rsa",
+   "reads": [],
+   "answer": 3,
+   "code": [
+    "key = PublicKey(5, 3)",
+    "key['e']"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "sybrenstuvel__python-rsa-020",
+   "package": "rsa",
+   "reads": [],
+   "answer": 55063,
+   "code": [
+    "pk = PrivateKey(3727264081, 65537, 3349121513, 65063, 57287)",
+    "pk.exp1"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "sybrenstuvel__python-rsa-021",
+   "package": "rsa",
+   "reads": [],
+   "answer": 10095,
+   "code": [
+    "pk = PrivateKey(3727264081, 65537, 3349121513, 65063, 57287)",
+    "pk.exp2"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "sybrenstuvel__python-rsa-022",
+   "package": "rsa",
+   "reads": [],
+   "answer": 50797,
+   "code": [
+    "pk = PrivateKey(3727264081, 65537, 3349121513, 65063, 57287)",
+    "pk.coef"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "sybrenstuvel__python-rsa-032",
+   "package": "rsa",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "from rsa import key, common",
+    "(pub_key, priv_key) = key.newkeys(256)",
+    "message = b'hello'",
+    "crypto = encrypt(message, pub_key)",
+    "len(crypto) == common.byte_size(pub_key.n)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "sybrenstuvel__python-rsa-041",
+   "package": "rsa",
+   "reads": [],
+   "answer": true,
+   "code": [
+    "are_relatively_prime(2, 3)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "sybrenstuvel__python-rsa-042",
+   "package": "rsa",
+   "reads": [],
+   "answer": false,
+   "code": [
+    "are_relatively_prime(2, 4)"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "sybrenstuvel__python-rsa-043",
+   "package": "rsa",
+   "reads": [],
+   "answer": 1,
+   "code": [
+    "read_random_odd_int(512) & 1"
+   ],
+   "outcome": "same"
+  },
+  {
+   "id": "sybrenstuvel__python-rsa-045",
+   "package": "rsa",
+   "reads": [],
+   "answer": 8405007,
+   "code": [
+    "bytes2int(b'\\x80@\\x0f')"
+   ],
+   "outcome": "same"
+  }
+ ]
+}
