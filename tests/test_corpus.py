@@ -160,6 +160,22 @@ def test_the_static_pass_counts_a_package_without_running_it(tmp_path):
     assert "1 of 1 repositories scanned" in text and "| `shapes` |" in text and "| low | one function, method or property | 5 | 5 | 2 (40%) |" in text
 
 
+def test_a_package_that_re_exports_another_counts_the_other_too(tmp_path):
+    # `attrs` re-exports `attr` and `pytest` re-exports `_pytest`: the lines, docstrings and examples are in the other package
+    repo = git_repo(tmp_path / "me" / "facade", {
+        "src/facade/__init__.py": 'from _impl.core import double\n\n__all__ = ["double"]\n',
+        "src/_impl/__init__.py": "",
+        "src/_impl/core.py": 'def double(n: int) -> int:\n    """Twice n.\n\n    >>> double(2)\n    4\n    """\n    return 2 * n\n',
+        "src/unrelated/__init__.py": 'def other():\n    """Not part of facade.\n\n    >>> other()\n    """\n',
+        "pyproject.toml": '[project]\nname = "facade"\n'})
+    record = scan_one({"package": "facade", "repo": str(repo)}, clones=tmp_path / "clones", scans=tmp_path / "scans")
+    assert record["error"] is None and record["api"]["callables"] == 1 and record["also_counted"] == ["src/_impl"]
+    assert record["files"]["python"] == 3 and record["files"]["lines"] == 2 + 6
+    source = PythonRepository(record, tmp_path / "clones", tmp_path / "scans")
+    assert [p.name for p in source.also] == ["_impl"] and source.parts()["docstrings"] == 3
+    assert [(d["module"], d["expression"]) for d in source.drafts()] == [("_impl.core", "double(2)")]
+
+
 def test_a_one_file_library_and_a_repository_without_a_package(tmp_path):
     single = git_repo(tmp_path / "me" / "python-tiny", {"tiny.py": 'def twice(text: str) -> str:\n    """Repeat."""\n    return text * 2\n'})
     record = scan_one({"package": "tiny", "repo": str(single)}, clones=tmp_path / "clones")

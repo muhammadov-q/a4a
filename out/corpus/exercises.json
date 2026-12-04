@@ -216,18 +216,18 @@
    "repo": "https://github.com/pytest-dev/pytest",
    "commit": "fc9a7ef678f64d17f1c03b619f3842ea1d127e74",
    "error": null,
-   "drafts": 14,
+   "drafts": 32,
    "outcomes": {
-    "error": 12,
+    "error": 30,
     "verified": 1,
     "differs_from_docs": 1
    },
    "errors": {
+    "ModuleNotFoundError": 21,
     "NameError": 7,
-    "ModuleNotFoundError": 3,
     "AttributeError": 2
    },
-   "seconds": 0.8
+   "seconds": 1.0
   },
   {
    "package": "iniconfig",
@@ -275,15 +275,15 @@
    "repo": "https://github.com/python-attrs/attrs",
    "commit": "2a1fb86d44816afcc60e86d57956ce3604820326",
    "error": null,
-   "drafts": 90,
+   "drafts": 96,
    "outcomes": {
     "not_json": 40,
     "verified": 21,
     "differs_from_docs": 12,
-    "error": 17
+    "error": 23
    },
    "errors": {
-    "NameError": 11,
+    "NameError": 17,
     "SyntaxError": 6
    },
    "seconds": 0.9

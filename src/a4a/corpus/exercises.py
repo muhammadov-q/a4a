@@ -118,7 +118,7 @@ def report(records: list[dict]) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--static", type=Path, default=OUT / "static.json", help="the scanned repositories, from `a4a corpus-scan`")
-    parser.add_argument("--only", nargs="+", help="only these packages")
+    parser.add_argument("--only", nargs="+", help="only these packages; their records in exercises.json are replaced, the others kept")
     parser.add_argument("--limit", type=int, help="only the first N repositories")
     parser.add_argument("--jobs", type=int, default=3)
     args = parser.parse_args()
@@ -140,7 +140,10 @@ def main() -> None:
 
     with ThreadPoolExecutor(args.jobs) as pool:
         records = list(pool.map(one, scanned))
-    if not args.only and not args.limit:
+    if args.only and not args.limit:
+        again = {r["package"]: r for r in records}
+        records = [again.get(r["package"], r) for r in json.loads((OUT / "exercises.json").read_text())["repositories"]]
+    if not args.limit:
         (OUT / "exercises.json").write_text(json.dumps({"repositories": records}, indent=1) + "\n", encoding="utf-8")
         (OUT / "exercises.md").write_text(report(records), encoding="utf-8")
     total = sum(r["outcomes"].get("verified", 0) for r in records)

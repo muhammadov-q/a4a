@@ -16,7 +16,7 @@ from pathlib import Path
 
 import httpx
 
-from a4a.corpus.scan import CLONES, folder_name, likely_names, locate
+from a4a.corpus.scan import CLONES, defined_in, folder_name, inside_any, likely_names, locate
 from a4a.repo2tools import pipeline
 from a4a.repo2tools.pipeline import native_code, project_metadata
 from a4a.repo2tools.usage import DOC_SUFFIXES, SKIP_DIRS, Api, Usage, absolute_imports, is_test_file
@@ -29,14 +29,15 @@ def filled(text: str) -> int:
     return sum(1 for line in text.splitlines() if line.strip())
 
 
-def text_lines(root: Path, package_dir: Path) -> dict:
-    """Lines of documentation files outside the package, and of docstrings inside it: the same files `corpus-exercises` reads."""
+def text_lines(root: Path, package_dir: Path, also: list[Path] = ()) -> dict:
+    """Lines of documentation files outside the package, and of docstrings inside it (and inside `also`, the packages it
+    re-exports, see `defined_in`): the same files `corpus-exercises` reads."""
     counts = {"files": 0, "docstrings": 0}
-    root, package_dir = root.resolve(), package_dir.resolve()
+    root, folders = root.resolve(), [package_dir.resolve(), *also]
     for path in root.rglob("*"):
         if path.is_symlink() or not path.is_file() or SKIP_DIRS & set(path.relative_to(root).parts):
             continue
-        inside = package_dir in path.parents or path == package_dir
+        inside = inside_any(path, folders)
         if path.suffix == ".py" and inside:
             try:
                 with warnings.catch_warnings():
@@ -124,15 +125,16 @@ def drafts_of(examples: list[doctest.Example]) -> list[dict]:
     return out
 
 
-def collect(root: Path, package_dir: Path, package: str) -> list[dict]:
-    """Every draft of a checkout, with where it comes from. Docstring examples carry their module, text files do not."""
+def collect(root: Path, package_dir: Path, package: str, also: list[Path] = ()) -> list[dict]:
+    """Every draft of a checkout, with where it comes from. Docstring examples carry their module, text files do not.
+    Docstrings are read in the package and in `also`, the packages it re-exports (see `defined_in`)."""
     found = []
     root, package_dir = root.resolve(), package_dir.resolve()
-    base = package_dir.parent
+    base, folders = package_dir.parent, [package_dir, *also]
     for path in sorted(root.rglob("*")):
         if path.is_symlink() or not path.is_file() or SKIP_DIRS & set(path.relative_to(root).parts):
             continue
-        inside = package_dir in path.parents or path == package_dir
+        inside = inside_any(path, folders)
         texts: list[tuple[str | None, str]] = []
         if path.suffix == ".py" and inside:
             try:
@@ -235,8 +237,14 @@ class PythonRepository(Source):
         head = subprocess.run(["git", "-C", str(self.root), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
         return head == self.candidate.get("commit")
 
+    @cached_property
+    def also(self) -> list[Path]:
+        """The packages next to this one that define part of its public API (`attr` for `attrs`), from the saved scan."""
+        base, package, _ = self.located
+        return defined_in(base, package, [c["file"] for c in self.api["callables"]]) if self.api else []
+
     def parts(self) -> dict[str, int]:
-        return text_lines(self.root, self.package_dir)
+        return text_lines(self.root, self.package_dir, self.also)
 
     def part_of(self, item: dict) -> str:
         return "docstrings" if item["module"] else "files"
@@ -245,11 +253,11 @@ class PythonRepository(Source):
         return {f"{c['module']}.{c['qualname']}" for c in self.api["callables"]} if self.api else set()
 
     def drafts(self) -> list[dict]:
-        if not self.located[2] and native_code(self.package_dir):
+        if (not self.located[2] and native_code(self.package_dir)) or any(p.is_dir() and native_code(p) for p in self.also):
             raise RuntimeError("the package has compiled code")
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", SyntaxWarning)  # old escape sequences in other people's code
-            return collect(self.root, self.package_dir, self.package)
+            return collect(self.root, self.package_dir, self.package, self.also)
 
     def uses(self, draft: dict) -> list[str]:
         return uses_of(draft, self.api, self.root) if self.api else []

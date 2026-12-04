@@ -5,7 +5,8 @@
 For every repository in out/corpus/candidates.json it
 
   1. clones it (hooks off, no LFS, no submodules) and records the commit,
-  2. finds the package and counts files and lines,
+  2. finds the package and counts files and lines, also of the packages next to it that define part of its
+     public API (`attrs` re-exports `attr`, `pytest` re-exports `_pytest`),
   3. scans the public API, following re-exports (`scrape.public_api`), and how the repository's own
      documentation and tests use it (`a4a usage`), both with `ast` only,
   4. counts tool candidates at three levels of granularity, see `corpus.granularity`.
@@ -14,7 +15,8 @@ Only files inside the checkout are read; links are not followed. A repository th
 (no package found, a monorepo, a scan that takes too long) is recorded with the reason, not dropped.
 
 Writes out/corpus/static.json (one record per repository), out/corpus/static.md (the table), and the full
-scans under out/corpus/scans/<repository>/ (large and rebuildable, so not kept in git).
+scans under out/corpus/scans/<repository>/ (large and rebuildable, so not kept in git). With --only, only the
+named repositories are scanned again, at the commit static.json recorded, and their records replaced.
 """
 
 import argparse
@@ -67,13 +69,30 @@ def locate(root: Path, names: list[str]) -> tuple[Path, str, bool]:
     return (*find_package(root, None), False)
 
 
-def count_files(root: Path, package_dir: Path) -> dict:
-    """Python files and lines of the package, and the test and documentation files of the whole checkout."""
+def defined_in(base: Path, package: str, files: list[str]) -> list[Path]:
+    """The packages or modules next to the package that define part of its public API, from the files the API scan
+    found each element in (relative to `base`): `attr` for `attrs`, `_pytest` for `pytest`. Their lines and docstrings
+    belong to the package, which only re-exports them."""
+    base = base.resolve()
+    found = []
+    for name in sorted({Path(f).parts[0] for f in files} - {package, f"{package}.py"}):
+        path = base / name
+        if path.exists() and not path.is_symlink() and path.resolve().parent == base:
+            found.append(path.resolve())
+    return found
+
+
+def inside_any(path: Path, folders: list[Path]) -> bool:
+    return any(folder in path.parents or path == folder for folder in folders)
+
+
+def count_files(root: Path, package_dir: Path, also: list[Path] = ()) -> dict:
+    """Python files and lines of the package (and of `also`, see `defined_in`), and the test and documentation files of the whole checkout."""
     counts = {"python": 0, "lines": 0, "tests": 0, "docs": 0}
     for path in root.rglob("*"):
         if path.is_symlink() or not path.is_file() or SKIP_DIRS & set(path.relative_to(root).parts):
             continue
-        inside = package_dir in path.parents or path == package_dir
+        inside = inside_any(path, [package_dir, *also])
         if path.suffix == ".py" and inside:
             counts["python"] += 1
             counts["lines"] += sum(1 for line in path.read_text(encoding="utf-8", errors="replace").splitlines() if line.strip())
@@ -108,8 +127,10 @@ def scan_one(candidate: dict, clones: Path = CLONES, scans: Path | None = None) 
             warnings.simplefilter("ignore", SyntaxWarning)
             usage = count_usage(api, root, package_dir).as_json()
         kinds = Counter(c["kind"] for c in api["callables"])
-        record |= {"import_name": package, "layout": ("src" if base.name == "src" else "top level") + (", one file" if single_file else ""), "files": count_files(root.resolve(), package_dir),
-                   "native_files": 0 if single_file else len(native_code(package_dir)),
+        also = defined_in(base, package, [c.file for c in callables])
+        record |= {"import_name": package, "layout": ("src" if base.name == "src" else "top level") + (", one file" if single_file else ""),
+                   "files": count_files(root.resolve(), package_dir, also), "also_counted": [str(p.relative_to(root.resolve())) for p in also],
+                   "native_files": (0 if single_file else len(native_code(package_dir))) + sum(len(native_code(p)) for p in also if p.is_dir()),
                    "api": {"callables": len(callables), "classes": len(api["classes"]), **{k: kinds[k] for k in ("function", "method", "property", "classmethod", "staticmethod")}},
                    "usage": {"doc_files": usage["files"]["docs"], "test_files": usage["files"]["tests"], "unparsed_pieces": usage["unparsed_pieces"],
                              "callables_used_in_docs": len(usage["ranking"]["docs"]), "callables_used_in_tests": len(usage["ranking"]["tests"]),
@@ -163,11 +184,22 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--candidates", type=Path, default=OUT / "candidates.json", help="the approved list, from `a4a corpus-candidates`")
     parser.add_argument("--limit", type=int, help="only the first N repositories")
+    parser.add_argument("--only", nargs="+", help="scan only these packages again, at the commit static.json recorded, and keep the other records")
     parser.add_argument("--jobs", type=int, default=4)
     args = parser.parse_args()
     candidates = json.loads(args.candidates.read_text())["candidates"][:args.limit]
+    earlier = []
+    if args.only:
+        earlier = json.loads((OUT / "static.json").read_text())["repositories"]
+        commits = {r["package"]: r["commit"] for r in earlier}
+        if unknown := set(args.only) - commits.keys():
+            parser.error(f"not in static.json: {sorted(unknown)}")
+        candidates = [{**c, "commit": commits[c["package"]]} for c in candidates if c["package"] in args.only]
     with ProcessPoolExecutor(args.jobs) as pool:
         records = list(pool.map(scan_one, candidates, [CLONES] * len(candidates), [OUT / "scans"] * len(candidates)))
+    if args.only:
+        again = {r["package"]: r for r in records}
+        records = [again.get(r["package"], r) for r in earlier]
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "static.json").write_text(json.dumps({"repositories": records}, indent=1) + "\n", encoding="utf-8")
     (OUT / "static.md").write_text(report(records), encoding="utf-8")

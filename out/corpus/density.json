@@ -430,13 +430,14 @@
    "package": "pytest",
    "repo": "https://github.com/pytest-dev/pytest",
    "commit": "fc9a7ef678f64d17f1c03b619f3842ea1d127e74",
-   "code_lines": 193,
+   "code_lines": 33414,
    "lines": {
     "files": 42156,
-    "docstrings": 2
+    "docstrings": 4930
    },
    "examples": {
-    "files": 14
+    "files": 14,
+    "docstrings": 18
    },
    "not_run": null,
    "verified": {
@@ -537,13 +538,14 @@
    "package": "attrs",
    "repo": "https://github.com/python-attrs/attrs",
    "commit": "2a1fb86d44816afcc60e86d57956ce3604820326",
-   "code_lines": 79,
+   "code_lines": 5181,
    "lines": {
     "files": 4264,
-    "docstrings": 0
+    "docstrings": 1303
    },
    "examples": {
-    "files": 90
+    "files": 90,
+    "docstrings": 6
    },
    "not_run": null,
    "verified": {
