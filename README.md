@@ -371,7 +371,7 @@ Read on 15 November 2026, 97 repositories:
 - The examples that were not verified: 958 raised an error (needs earlier context, the network or a file), 320 gave an object, not a plain value, 161 gave something else than the documentation shows, 37 took longer than 5 s, 26 gave two different results.
 - By the number of API elements a kept question's example uses, which is how many tools a solution needs: 1: 75, 2: 41, 3: 13, 4: 12, 5: 10, 6: 4, 7: 3, 8: 3, 10: 2, 13: 2.
 - Most verified examples come from few libraries: more-itertools 342, networkx 259, packaging 231, python-dateutil 175. Libraries whose examples need the network (requests, huggingface-hub) or whose documentation is not in the repository give almost none.
-- The solvability check is strict and drops about half of the written requests. It was not yet looked at whether a dropped request was unclear or the solver model too weak.
+- The solvability check dropped half of the written requests (164 of 329; 37 of 103 aimed ones). Looked at later: in 64 of the 164 (and 16 of the 37), the solver's code gave the verified answer but ended with an assignment (`result = ...`) instead of an expression, so the check ran nothing. Since then a last assignment to one name gives that name's value. The saved question sets were made before this change; a new run keeps more.
 - The questions are in `out/corpus/tasks/`, in the exercise format below, with the code of the example as `reference_code`.
 
 ### How many exercises does a source hold, and what do they cover?

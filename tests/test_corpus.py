@@ -464,20 +464,22 @@ def test_a_request_is_kept_only_if_code_written_from_it_gives_the_answer():
                                       "- shapes.Square(text) [class]: A square.", "- objects of shapes.Square can be used with the operator `<`"]
     assert as_item("from shapes import parse\nsmall = parse('2')\nsmall.area") == {"module": None, "steps": ["from shapes import parse", "small = parse('2')"],
                                                                                     "expression": "small.area", "printed": False}
-    assert as_item("x = 1") is None and as_item("not python (") is None and as_item(None) is None
+    assert as_item("from shapes import parse\nresult = parse('2').area") == {"module": None, "steps": ["from shapes import parse", "result = parse('2').area"],
+                                                                         "expression": "result", "printed": False}  # a last assignment gives its name's value
+    assert as_item("a, b = 1, 2") is None and as_item("import shapes") is None and as_item("not python (") is None and as_item(None) is None
     exercises = [as_exercise(example(n, ["shapes.parse", "shapes.Square.area"]), f"What is the area of the square with side 2? Question {n}.") for n in (1, 2, 3, 4)]
     llm = ScriptedLLM({("solve", "me__shapes-001"): [json.dumps({"code": "from shapes import parse\nparse('2').area"})],
                        ("solve", "me__shapes-002"): [json.dumps({"code": "from shapes import parse\nparse('3').area"})],  # runs, but gives another value
-                       ("solve", "me__shapes-003"): [json.dumps({"code": "x = 1"})],  # no expression at the end
+                       ("solve", "me__shapes-003"): [json.dumps({"code": "from shapes import parse\nresult = parse('2').area"})],  # ends with an assignment
                        ("solve", "me__shapes-004"): ["no json"]})
     ran = []
 
     def run_items(items):
         ran.extend(items)
-        return [{"status": "ok", "value": 4.0 if "'2'" in item["expression"] else 9.0, "text": ""} for item in items]
+        return [{"status": "ok", "value": 4.0 if "'2'" in " ".join([*item["steps"], item["expression"]]) else 9.0, "text": ""} for item in items]
 
     kept, dropped = asyncio.run(solvable(exercises, api, llm, run_items))
-    assert [e["id"] for e in kept] == ["me__shapes-001"] and dropped == 3 and len(ran) == 2  # only code with an expression is run
+    assert [e["id"] for e in kept] == ["me__shapes-001", "me__shapes-003"] and dropped == 2 and len(ran) == 3  # a reply without code is not run
     prompt = llm.chats[0][2][1]["content"]
     assert "Request: What is the area of the square with side 2? Question 1." in prompt and "- shapes.parse(text) [function]" in prompt and "4.0" not in prompt  # the solver never sees the answer
 
