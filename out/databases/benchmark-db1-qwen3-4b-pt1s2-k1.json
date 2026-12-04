@@ -1,0 +1,111 @@
+{
+ "model": "qwen3-4b-pt1s2-k1",
+ "tag": "db1",
+ "min_tasks": 5,
+ "repositories": [
+  {
+   "package": "chinook",
+   "repo": "https://github.com/lerocha/chinook-database",
+   "questions": 40,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [
+     2,
+     2,
+     2
+    ],
+    "sql": [
+     36,
+     36,
+     36
+    ]
+   },
+   "use": {
+    "sql": {
+     "called_a_tool": [
+      40,
+      40,
+      40
+     ],
+     "right_when_called": [
+      36,
+      36,
+      36
+     ],
+     "tool_calls": [
+      124,
+      91,
+      130
+     ],
+     "tool_errors": [
+      88,
+      55,
+      94
+     ],
+     "repaired_calls": [
+      79,
+      46,
+      85
+     ],
+     "ended_with_a_call_as_text": [
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "package": "northwind",
+   "repo": "https://github.com/jpwhite3/northwind-SQLite3",
+   "questions": 39,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [],
+    "sql": []
+   },
+   "use": {}
+  },
+  {
+   "package": "sakila",
+   "repo": "https://github.com/jOOQ/sakila",
+   "questions": 39,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [],
+    "sql": []
+   },
+   "use": {}
+  }
+ ],
+ "conditions": [
+  "none",
+  "sql"
+ ],
+ "by_answer": [
+  {
+   "answer": "true or false",
+   "questions": 0,
+   "none": 0,
+   "sql": 0
+  },
+  {
+   "answer": "another value",
+   "questions": 40,
+   "none": 2,
+   "sql": 36
+  }
+ ],
+ "pairs": [
+  {
+   "a": "none",
+   "b": "sql",
+   "only_a": 0,
+   "only_b": 34,
+   "p": 1.2e-10
+  }
+ ]
+}

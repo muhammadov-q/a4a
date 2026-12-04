@@ -718,7 +718,26 @@ Reports: `out/training/sft1/compare-qwen3-1.7b-sft1-folds.md` (the first table),
 
 ### How many questions per table does the student need?
 
-The data above hold every question a teacher got right. To see how the score grows with the number of questions per element, Qwen3-4B is trained with at most 1, 2, 3 and 4 questions of each table of the training databases, over the same three folds, and scored on the database it did not see. Only databases: an element is a table, and the training data hold no library run. This is prepared but not run yet; the commands are below.
+The data above hold every question a teacher got right. To see how the score grows with the number of questions per element, Qwen3-4B is trained with at most 1, 2, 3 and 4 questions of each table of the training databases, over the same three folds, and scored on the database it did not see. Only databases: an element is a table, and the training data hold no library run. Run on 4 December 2026, twice: the second replicate draws other questions per table and trains with another seed.
+
+| K | Questions per fold | Steps | Replicate 1 | Replicate 2 | Mean |
+| --- | --- | --- | --- | --- | --- |
+| 0 (untrained) | | | 97.3 (82%) | | 82% |
+| 1 | 22 to 26 | 12 to 14 | 114.0 (97%), p = 7.6e-05 | 108.0 (92%), p = 0.0074 | 94% |
+| 2 | 44 to 52 | 22 to 26 | 110.3 (93%), p = 0.0072 | 110.0 (93%), p = 0.0023 | 93% |
+| 3 | 66 to 78 | 34 to 40 | 111.0 (94%), p = 0.0026 | 114.0 (97%), p = 7.6e-05 | 95% |
+| 4 | 84 to 103 | 42 to 50 | 113.0 (96%), p = 0.0004 | 110.0 (93%), p = 0.0044 | 94% |
+
+Right answers with the SQL tool on the 118 questions of `tasks`, each database scored by the student of the fold that held it out, mean of 3 runs; p is the sign test against the untrained Qwen3-4B on the first run (`out/training/pt1-k<K>/compare-qwen3-4b-pt1-k<K>-folds.md`, `out/training/pt1s2-k<K>/...`).
+
+- **One question per table is enough.** 22 to 26 questions and 12 to 14 steps lift Qwen3-4B from 82% to 94% on the database it did not see. With 2 to 4 per table the mean stays at 93% to 95%. The two replicates differ by up to 5 points at the same K, as much as the values of K differ, so more questions give no gain that these 118 questions can show.
+- **For scale:** the students trained on all of the teachers' right runs (`sft1`, 145 to 190 questions per fold, libraries included) reach 97% on the same questions.
+- **Calls per answer do not fall with K in both replicates:** 2.4 at K = 1 and 1.3 at K = 4 in the first, 1.8 and 1.7 in the second.
+- **The questions:** 196 of the 199 chosen exercises are kept by the solvability check; tables with at least k questions kept, for k = 1 to 6: 37, 37, 37, 33, 28, 24 (`out/databases/tasks-per-table.md`). The teachers answer 190 (Qwen3-32B) and 180 (Qwen3-8B) of them right with the SQL tool, 63 and 27 without (`out/databases/benchmark-dbpt1-<teacher>.md`).
+- **The second replicate** is `a4a train-data --seed 2` (sets `pt1s2-k<K>[-f2|-f3]`, the same folds) and `train_sft.py --seed 2` (`EXTRA="--seed 2"`). It shares 1 of 26 questions with the first at K = 1 and 81 of 103 at K = 4.
+- **Where it ran:** the cluster's RTX 4090s were all taken, so everything ran on two H100s with `cluster/phases.sbatch`, which runs several steps in one job (below). One job served Qwen3-32B, trained the 24 adapters (57 to 228 seconds each) and served the students; the other served Qwen3-Coder, then Qwen3-8B. Training on an H100 takes the same steps as on an RTX 4090: one example at a time, gradients added up over 16.
+
+The commands, as planned before the run:
 
 Each verified exercise belongs to one table, the one whose rows its query counts (`table_of` in `sources/sqlite_database.py`; for "the parent row with the most child rows" that is the child table). Verified exercises per table (`out/databases/exercises/`):
 
@@ -806,7 +825,20 @@ GPU time, estimated from the request times saved by the earlier runs (`out/datab
 - Step 4: Qwen3-4B trained at 0.52 to 0.58 seconds per example (415 to 612 seconds for 801 to 1,161 examples). The 12 adapters, about 2,800 examples together, take about 25 minutes of training and a minute or two of loading each: about 45 minutes of RTX 4090, half as long with two jobs at once.
 - Step 5: scoring a trained Qwen3-4B on one database (40 questions, both ways, 3 runs) took 39 minutes of requests, 16 at a time, so about 5 minutes; with the server's start about 20 minutes per K.
 
-In all about 1 hour of H100 and 2.5 hours of RTX 4090.
+In all about 1 hour of H100 and 2.5 hours of RTX 4090. Measured on 4 December 2026, all on H100s with `cluster/phases.sbatch`, both replicates: the first H100 job ran 2 hours 10 minutes (Qwen3-32B, 24 adapters, two student servers), 45 minutes of it waiting for the second H100, which ran 8 minutes (Qwen3-Coder, then Qwen3-8B).
+
+With every RTX 4090 taken, one H100 job can do steps 1 to 5 in turn. Its steps are lines of `~/a4a/phases/<tag>.queue`, added while it runs; a `serve` step runs until `~/a4a/phases/<tag>.stop` appears:
+
+```sh
+# cluster, in ~/a4a with phases.sbatch copied there
+mkdir -p ~/a4a/phases && echo 'serve bash $HOME/vllm/serve_qwen3_32b.sbatch' > ~/a4a/phases/g.queue
+sbatch --export=ALL,TAG=g phases.sbatch
+# later: one line per adapter, then the student server, then stop the 32B
+echo 'run cd $HOME/a4a && SLURM_SUBMIT_DIR=$HOME/a4a MODEL=Qwen/Qwen3-4B DATA=<data> OUT=<adapter> bash train_sft.sbatch' >> ~/a4a/phases/g.queue
+echo 'serve PORT=8004 MODEL=Qwen/Qwen3-4B NAME=qwen3-4b MAX_LORAS=12 ADAPTERS="<name=path ...>" bash $HOME/a4a/serve_student.sbatch' >> ~/a4a/phases/g.queue
+touch ~/a4a/phases/g.stop
+# at the end: echo end >> ~/a4a/phases/g.queue; touch ~/a4a/phases/g.stop   (or scancel the job)
+```
 
 ## Public benchmarks: does training help or hurt elsewhere?
 

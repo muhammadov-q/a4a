@@ -1,0 +1,294 @@
+{
+ "model": "qwen3-32b",
+ "solver": "qwen3-coder",
+ "per_table": 6,
+ "databases": [
+  {
+   "database": "chinook",
+   "exercises": 128,
+   "chosen": 55,
+   "phrased": 55,
+   "written": 54,
+   "by_template": {
+    "rows": [
+     11,
+     11
+    ],
+    "distinct": [
+     23,
+     23
+    ],
+    "filter": [
+     10,
+     10
+    ],
+    "most": [
+     8,
+     7
+    ],
+    "range": [
+     3,
+     3
+    ]
+   },
+   "by_table": {
+    "Album": [
+     6,
+     6,
+     6
+    ],
+    "Artist": [
+     3,
+     3,
+     3
+    ],
+    "Customer": [
+     24,
+     6,
+     6
+    ],
+    "Employee": [
+     22,
+     6,
+     5
+    ],
+    "Genre": [
+     3,
+     3,
+     3
+    ],
+    "Invoice": [
+     20,
+     6,
+     6
+    ],
+    "InvoiceLine": [
+     12,
+     6,
+     6
+    ],
+    "MediaType": [
+     3,
+     3,
+     3
+    ],
+    "Playlist": [
+     4,
+     4,
+     4
+    ],
+    "PlaylistTrack": [
+     7,
+     6,
+     6
+    ],
+    "Track": [
+     24,
+     6,
+     6
+    ]
+   },
+   "dropped": {
+    "not solvable from the request": 1
+   }
+  },
+  {
+   "database": "northwind",
+   "exercises": 165,
+   "chosen": 60,
+   "phrased": 60,
+   "written": 59,
+   "by_template": {
+    "rows": [
+     11,
+     11
+    ],
+    "distinct": [
+     24,
+     24
+    ],
+    "filter": [
+     15,
+     15
+    ],
+    "most": [
+     7,
+     6
+    ],
+    "range": [
+     3,
+     3
+    ]
+   },
+   "by_table": {
+    "Categories": [
+     5,
+     5,
+     5
+    ],
+    "Customers": [
+     21,
+     6,
+     6
+    ],
+    "EmployeeTerritories": [
+     6,
+     6,
+     6
+    ],
+    "Employees": [
+     28,
+     6,
+     6
+    ],
+    "Order Details": [
+     16,
+     6,
+     6
+    ],
+    "Orders": [
+     32,
+     6,
+     6
+    ],
+    "Products": [
+     25,
+     6,
+     5
+    ],
+    "Regions": [
+     3,
+     3,
+     3
+    ],
+    "Shippers": [
+     4,
+     4,
+     4
+    ],
+    "Suppliers": [
+     18,
+     6,
+     6
+    ],
+    "Territories": [
+     7,
+     6,
+     6
+    ]
+   },
+   "dropped": {
+    "not solvable from the request": 1
+   }
+  },
+  {
+   "database": "sakila",
+   "exercises": 163,
+   "chosen": 84,
+   "phrased": 84,
+   "written": 83,
+   "by_template": {
+    "rows": [
+     15,
+     15
+    ],
+    "distinct": [
+     35,
+     35
+    ],
+    "filter": [
+     17,
+     17
+    ],
+    "most": [
+     15,
+     14
+    ],
+    "range": [
+     2,
+     2
+    ]
+   },
+   "by_table": {
+    "actor": [
+     7,
+     6,
+     6
+    ],
+    "address": [
+     12,
+     6,
+     6
+    ],
+    "category": [
+     4,
+     4,
+     4
+    ],
+    "city": [
+     8,
+     6,
+     6
+    ],
+    "country": [
+     4,
+     4,
+     4
+    ],
+    "customer": [
+     16,
+     6,
+     6
+    ],
+    "film": [
+     26,
+     6,
+     6
+    ],
+    "film_actor": [
+     9,
+     6,
+     6
+    ],
+    "film_category": [
+     7,
+     6,
+     6
+    ],
+    "inventory": [
+     10,
+     6,
+     6
+    ],
+    "language": [
+     4,
+     4,
+     4
+    ],
+    "payment": [
+     18,
+     6,
+     5
+    ],
+    "rental": [
+     17,
+     6,
+     6
+    ],
+    "staff": [
+     14,
+     6,
+     6
+    ],
+    "store": [
+     7,
+     6,
+     6
+    ]
+   },
+   "dropped": {
+    "not solvable from the request": 1
+   }
+  }
+ ]
+}

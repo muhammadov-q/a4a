@@ -1,0 +1,164 @@
+{
+ "name": "pt1-k2-f3",
+ "teachers": [
+  "qwen3-32b",
+  "qwen3-8b"
+ ],
+ "sets": [
+  "dbpt1"
+ ],
+ "test_share": 0.3,
+ "seed": 1,
+ "folds": 3,
+ "fold": 3,
+ "keep_failed_calls": false,
+ "train": [
+  "chinook",
+  "northwind"
+ ],
+ "test": {
+  "sakila": {
+   "kind": "database",
+   "questions": {
+    "tasks": 39
+   }
+  }
+ },
+ "examples": 175,
+ "dropped": {
+  "runs with a wrong answer": 10,
+  "steps with a failed call": 4,
+  "questions over the limit per table": 66
+ },
+ "per_source": {
+  "chinook": {
+   "runs": 2,
+   "questions": 22,
+   "examples": 87
+  },
+  "northwind": {
+   "runs": 2,
+   "questions": 22,
+   "examples": 88
+  }
+ },
+ "per_element": 2,
+ "questions": 44,
+ "elements": {
+  "chinook": {
+   "Album": {
+    "questions": 2,
+    "of": 6,
+    "examples": 8
+   },
+   "Artist": {
+    "questions": 2,
+    "of": 3,
+    "examples": 8
+   },
+   "Customer": {
+    "questions": 2,
+    "of": 5,
+    "examples": 9
+   },
+   "Employee": {
+    "questions": 2,
+    "of": 4,
+    "examples": 8
+   },
+   "Genre": {
+    "questions": 2,
+    "of": 3,
+    "examples": 8
+   },
+   "Invoice": {
+    "questions": 2,
+    "of": 6,
+    "examples": 8
+   },
+   "InvoiceLine": {
+    "questions": 2,
+    "of": 6,
+    "examples": 8
+   },
+   "MediaType": {
+    "questions": 2,
+    "of": 3,
+    "examples": 8
+   },
+   "Playlist": {
+    "questions": 2,
+    "of": 4,
+    "examples": 8
+   },
+   "PlaylistTrack": {
+    "questions": 2,
+    "of": 6,
+    "examples": 8
+   },
+   "Track": {
+    "questions": 2,
+    "of": 6,
+    "examples": 6
+   }
+  },
+  "northwind": {
+   "Categories": {
+    "questions": 2,
+    "of": 5,
+    "examples": 8
+   },
+   "Customers": {
+    "questions": 2,
+    "of": 6,
+    "examples": 8
+   },
+   "EmployeeTerritories": {
+    "questions": 2,
+    "of": 5,
+    "examples": 8
+   },
+   "Employees": {
+    "questions": 2,
+    "of": 6,
+    "examples": 8
+   },
+   "Order Details": {
+    "questions": 2,
+    "of": 6,
+    "examples": 8
+   },
+   "Orders": {
+    "questions": 2,
+    "of": 6,
+    "examples": 8
+   },
+   "Products": {
+    "questions": 2,
+    "of": 5,
+    "examples": 8
+   },
+   "Regions": {
+    "questions": 2,
+    "of": 3,
+    "examples": 8
+   },
+   "Shippers": {
+    "questions": 2,
+    "of": 4,
+    "examples": 8
+   },
+   "Suppliers": {
+    "questions": 2,
+    "of": 6,
+    "examples": 8
+   },
+   "Territories": {
+    "questions": 2,
+    "of": 6,
+    "examples": 8
+   }
+  }
+ },
+ "sha256": "3b1bf64c15df1fe7401532ceaf505ee77c274a367385043ec1cc84447a2e6bae"
+}
