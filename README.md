@@ -716,6 +716,98 @@ From 147 failed runs of Qwen3-1.7B the teacher gets 52 right (35%), from 112 of 
 
 Reports: `out/training/sft1/compare-qwen3-1.7b-sft1-folds.md` (the first table), one per fold in `out/training/<name>/`, `out/training/sft2/compare-qwen3-1.7b-sft2.md`, `out/training/sft1/compare-qwen3-1.7b-sft1-norepeat.md`, `out/training/sft1/compare-qwen3-4b-sft1-folds.md`, `out/training/recovery-<tag>.md` and `out/training/rec17/` and `out/training/rec4/` (against the untrained model and against `sft1`); the data, the splits and the training logs are in `out/training/`. Limits: one training run per fold and model; the teachers' columns come from their benchmark runs on the same questions. A SQL question needs one short query in a language the model knows; a library question needs the right part of an API the model does not know.
 
+### How many questions per table does the student need?
+
+The data above hold every question a teacher got right. To see how the score grows with the number of questions per element, Qwen3-4B is trained with at most 1, 2, 3 and 4 questions of each table of the training databases, over the same three folds, and scored on the database it did not see. Only databases: an element is a table, and the training data hold no library run. This is prepared but not run yet; the commands are below.
+
+Each verified exercise belongs to one table, the one whose rows its query counts (`table_of` in `sources/sqlite_database.py`; for "the parent row with the most child rows" that is the child table). Verified exercises per table (`out/databases/exercises/`):
+
+| Database | Tables with an exercise | At least 4 | At least 6 | Fewest, most |
+| --- | --- | --- | --- | --- |
+| `chinook` | 11 | 8 | 7 | 3 (`Artist`, `Genre`, `MediaType`), 24 |
+| `northwind` | 11 | 10 | 8 | 3 (`Regions`), 32 |
+| `sakila` | 15 | 15 | 12 | 4, 26 |
+
+So 33 of 37 tables can give 4 questions; the other four are lookup tables with two columns (a row count and two counts of different values). The 118 questions of `tasks` are not enough: they were chosen per database, and with `--per-element 4` on their teacher runs a fold keeps 59 to 66 questions. A new question set, `tasks-per-table`, takes at most 6 exercises of each table (199 in all), so that a table can lose two to the wording check or to the teachers and still give 4. If every chosen question gets a teacher's right run, a fold trains on:
+
+| Fold | Held out | Training tables | K = 1 | K = 2 | K = 3 | K = 4 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `chinook` | 26 (`northwind`, `sakila`) | 26 | 52 | 78 | 103 |
+| 2 | `northwind` | 26 (`chinook`, `sakila`) | 26 | 52 | 78 | 101 |
+| 3 | `sakila` | 22 (`chinook`, `northwind`) | 22 | 44 | 66 | 84 |
+
+At about 3.8 examples per question (two teachers, mostly two steps each), that is about 80 to 390 examples per adapter. With database runs only, folds 2 and 3 hold out `northwind` and `sakila`, the other way round from `sft1`: the random deal of folds 2 and 3 no longer comes after the draw of the repositories.
+
+How the questions are chosen:
+
+- `a4a db-tasks --per-table N --name tasks-per-table` takes at most N exercises of each table: each time one of the templates taken least so far, and among those one whose columns are not taken yet. The order is drawn per table, so a smaller N keeps the first ones of a larger N. The questions of `tasks` stay as they are.
+- `a4a train-data --per-element K` keeps, of the questions with a teacher's right run, at most K of each table, chosen the same way with `--seed`: the questions of K = 1 are among those of K = 2, and so on. A chosen question keeps all its examples (both teachers, every step). `split.json` and `report.md` give the questions and examples of every table. The name must say K (`pt1-k2-f2`), so the 12 sets do not overwrite each other. The test sources are split off first, as before.
+- The test stays the same: the held-out database's questions of `tasks` (tag `db1`). So the untrained Qwen3-4B, which has 3 runs of them, is the point K = 0, and every K is scored on the same questions as the earlier students.
+- The settings of `train_sft.py` stay as before (2 epochs, 16 examples per step), so a smaller K also means fewer steps: about 12 at K = 1, about 50 at K = 4.
+
+The commands, in order. On your own computer, in this repository, with `OPENAI_API_KEY` set as in `cluster/README.md`; on the cluster, in `~/a4a` and `~/vllm`:
+
+```sh
+# 0. the databases, if .cache/databases/ is empty (each file must match its SHA-256)
+uv run a4a db-fetch
+
+# 1. the questions: writer Qwen3-32B, solver Qwen3-Coder, one H100 each
+#    cluster: cd ~/vllm && sbatch serve_qwen3_32b.sbatch && sbatch serve_qwen3_coder.sbatch
+#    (if the gratis H100 quota is full: sbatch --partition=gpu-invest --qos=job_gpu_preemptable serve_qwen3_coder.sbatch)
+ssh -N -L 18003:<32B node>:8000 -L 18000:<coder node>:8000 <your UBELIX login>
+uv run a4a db-tasks --base-url http://127.0.0.1:18003/v1 --model qwen3-32b --solver-base-url http://127.0.0.1:18000/v1 --solver-model qwen3-coder \
+    --per-table 6 --name tasks-per-table
+#    read out/databases/tasks-per-table.md: "Tables with at least k questions kept"
+
+# 2. the teachers' runs on them: Qwen3-32B as it is, Qwen3-8B on an RTX 4090 (cancel the coder first)
+#    cluster: scancel <coder job>; sbatch serve_qwen3_8b.sbatch
+ssh -N -L 18003:<32B node>:8000 -L 18001:<8B node>:8000 <your UBELIX login>
+uv run a4a db-benchmark --tag dbpt1 --tasks tasks-per-table --model qwen3-32b --base-url http://127.0.0.1:18003/v1
+uv run a4a db-benchmark --tag dbpt1 --tasks tasks-per-table --model qwen3-8b --base-url http://127.0.0.1:18001/v1
+#    cluster: scancel both servers
+
+# 3. training data: K = 1 to 4, folds 1 to 3 (no GPU); read the held-out database in each report.md
+for k in 1 2 3 4; do
+  uv run a4a train-data --name pt1-k$k --sets dbpt1 --per-element $k --folds 3 --fold 1
+  uv run a4a train-data --name pt1-k$k-f2 --sets dbpt1 --per-element $k --folds 3 --fold 2
+  uv run a4a train-data --name pt1-k$k-f3 --sets dbpt1 --per-element $k --folds 3 --fold 3
+done
+for name in pt1-k{1,2,3,4}{,-f2,-f3}; do scp out/training/$name/train.jsonl <your UBELIX login>:/storage/scratch/users/<user>/a4a/data/$name.jsonl; done
+
+# 4. the 12 adapters of Qwen3-4B, one RTX 4090 each (gratis runs two jobs at once; the rest wait in the queue)
+#    cluster, in ~/a4a with train_sft.py, train_sft.sbatch and serve_student.sbatch copied there:
+export HF_HOME=/storage/scratch/users/$USER/hf HF_HUB_OFFLINE=1 S=/storage/scratch/users/$USER/a4a
+for name in pt1-k{1,2,3,4}{,-f2,-f3}; do ~/envs/train/bin/python train_sft.py --check --model Qwen/Qwen3-4B --data $S/data/$name.jsonl --out x; done
+for name in pt1-k{1,2,3,4}{,-f2,-f3}; do
+  sbatch --export=ALL,MODEL=Qwen/Qwen3-4B,DATA=$S/data/$name.jsonl,OUT=$S/adapters/qwen3-4b-$name train_sft.sbatch
+done
+
+# 5. serve one K at a time with its three adapters, and score each on its held-out database (questions of `tasks`, 3 runs)
+#    cluster (S as in step 4; K = 1 shown; two servers can run at once on two ports, for example K = 1 on 8004 and K = 2 on 8005):
+sbatch --export=ALL,PORT=8004,MODEL=Qwen/Qwen3-4B,NAME=qwen3-4b,ADAPTERS="qwen3-4b-pt1-k1=$S/adapters/qwen3-4b-pt1-k1 qwen3-4b-pt1-k1-f2=$S/adapters/qwen3-4b-pt1-k1-f2 qwen3-4b-pt1-k1-f3=$S/adapters/qwen3-4b-pt1-k1-f3" serve_student.sbatch
+ssh -N -L 18004:<node>:8004 <your UBELIX login>
+k=1
+uv run a4a db-benchmark --tag db1 --model qwen3-4b-pt1-k$k --base-url http://127.0.0.1:18004/v1 --runs 3 --only chinook
+uv run a4a db-benchmark --tag db1 --model qwen3-4b-pt1-k$k-f2 --base-url http://127.0.0.1:18004/v1 --runs 3 --only northwind
+uv run a4a db-benchmark --tag db1 --model qwen3-4b-pt1-k$k-f3 --base-url http://127.0.0.1:18004/v1 --runs 3 --only sakila
+for name in pt1-k$k{,-f2,-f3}; do scp <your UBELIX login>:/storage/scratch/users/<user>/a4a/adapters/qwen3-4b-$name/train_log.json out/training/$name/train_log-qwen3-4b-$name.json; done
+
+# 6. before and after, for each K over its three folds; the row "Database, SQL tool" is the point of the curve
+for k in 1 2 3 4; do
+  uv run a4a train-compare --name pt1-k$k pt1-k$k-f2 pt1-k$k-f3 --base qwen3-4b --trained qwen3-4b-pt1-k$k qwen3-4b-pt1-k$k-f2 qwen3-4b-pt1-k$k-f3
+done
+```
+
+Reports: `out/databases/tasks-per-table.md`, `out/databases/benchmark-dbpt1-<teacher>.md`, `out/training/pt1-k<K>[-f2|-f3]/report.md`, and `out/training/pt1-k<K>/compare-qwen3-4b-pt1-k<K>-folds.md`.
+
+GPU time, estimated from the request times saved by the earlier runs (`out/databases/tasks_*log.jsonl`, `out/traces/`) and the training logs:
+
+- Steps 1 and 2: for the 120 questions of `tasks` the writer's requests added up to 9 minutes and the solver's to 3 (8 at a time), and a teacher's runs to about 3 minutes (16 at a time). On 199 questions both steps take minutes, and loading the models takes longer: about 1 hour of H100 in all, and 20 minutes of RTX 4090 for Qwen3-8B.
+- Step 4: Qwen3-4B trained at 0.52 to 0.58 seconds per example (415 to 612 seconds for 801 to 1,161 examples). The 12 adapters, about 2,800 examples together, take about 25 minutes of training and a minute or two of loading each: about 45 minutes of RTX 4090, half as long with two jobs at once.
+- Step 5: scoring a trained Qwen3-4B on one database (40 questions, both ways, 3 runs) took 39 minutes of requests, 16 at a time, so about 5 minutes; with the server's start about 20 minutes per K.
+
+In all about 1 hour of H100 and 2.5 hours of RTX 4090.
+
 ## Public benchmarks: does training help or hurt elsewhere?
 
 ```sh
@@ -951,7 +1043,7 @@ src/a4a/
 ├── databases/               databases as sources
 │   ├── fetch.py             db-fetch           download the approved databases; keep a file only if its SHA-256 matches
 │   ├── exercises.py         db-exercises       exercises from a database, verified by two sandboxed runs; density and coverage
-│   ├── tasks.py             db-tasks           a question in plain words per query, kept if a second model can answer it with a query
+│   ├── tasks.py             db-tasks           a question in plain words per query, kept if a second model can answer it with a query; per database or per table
 │   ├── benchmark.py         db-benchmark       per database: score a model without a tool and with one SQL tool
 │   ├── variant.py           db-variant         a copy of each database with part of its rows removed; the same questions, new answers
 │   └── sql_tool.py                             the SQL tool: an MCP server with `run_sql`, read-only, inside the sandbox
