@@ -1,0 +1,161 @@
+{
+ "arguments": {
+  "data": "/storage/scratch/users/km25q044/a4a/data/pt1-k2-f3/train.jsonl",
+  "model": "Qwen/Qwen3-4B",
+  "out": "/storage/scratch/users/km25q044/a4a/adapters/qwen3-4b-pt1-k2-f3",
+  "epochs": 2,
+  "lr": 0.0002,
+  "rank": 16,
+  "batch": 16,
+  "warmup": 0.05,
+  "max_tokens": 8192,
+  "seed": 1,
+  "check": false
+ },
+ "data_sha256": "3b1bf64c15df1fe7401532ceaf505ee77c274a367385043ec1cc84447a2e6bae",
+ "examples": 175,
+ "left_out": {},
+ "trainable_parameters": 33030144,
+ "steps": 22,
+ "seconds": 104,
+ "versions": {
+  "torch": "2.13.0+cu130",
+  "transformers": "5.19.0",
+  "peft": "0.22.0"
+ },
+ "gpu": "NVIDIA H100 NVL",
+ "log": [
+  {
+   "step": 1,
+   "loss": 0.3174,
+   "lr": 0.0002,
+   "tokens": 217
+  },
+  {
+   "step": 2,
+   "loss": 0.1778,
+   "lr": 0.0002,
+   "tokens": 203
+  },
+  {
+   "step": 3,
+   "loss": 0.0582,
+   "lr": 0.00019888308262251285,
+   "tokens": 331
+  },
+  {
+   "step": 4,
+   "loss": 0.0164,
+   "lr": 0.00019555728057861407,
+   "tokens": 362
+  },
+  {
+   "step": 5,
+   "loss": 0.0022,
+   "lr": 0.0001900968867902419,
+   "tokens": 250
+  },
+  {
+   "step": 6,
+   "loss": 0.0006,
+   "lr": 0.0001826238774315995,
+   "tokens": 240
+  },
+  {
+   "step": 7,
+   "loss": 0.0528,
+   "lr": 0.00017330518718298264,
+   "tokens": 337
+  },
+  {
+   "step": 8,
+   "loss": 0.0002,
+   "lr": 0.00016234898018587337,
+   "tokens": 262
+  },
+  {
+   "step": 9,
+   "loss": 0.0397,
+   "lr": 0.00015000000000000001,
+   "tokens": 258
+  },
+  {
+   "step": 10,
+   "loss": 0.0003,
+   "lr": 0.0001365341024366395,
+   "tokens": 314
+  },
+  {
+   "step": 11,
+   "loss": 0.0395,
+   "lr": 0.00012225209339563145,
+   "tokens": 220
+  },
+  {
+   "step": 12,
+   "loss": 0.001,
+   "lr": 0.00010747300935864243,
+   "tokens": 253
+  },
+  {
+   "step": 13,
+   "loss": 0.0008,
+   "lr": 9.25269906413576e-05,
+   "tokens": 234
+  },
+  {
+   "step": 14,
+   "loss": 0.0493,
+   "lr": 7.774790660436858e-05,
+   "tokens": 331
+  },
+  {
+   "step": 15,
+   "loss": 0.0312,
+   "lr": 6.34658975633605e-05,
+   "tokens": 393
+  },
+  {
+   "step": 16,
+   "loss": 0.0022,
+   "lr": 5.000000000000002e-05,
+   "tokens": 181
+  },
+  {
+   "step": 17,
+   "loss": 0.0023,
+   "lr": 3.7651019814126654e-05,
+   "tokens": 297
+  },
+  {
+   "step": 18,
+   "loss": 0.0114,
+   "lr": 2.6694812817017366e-05,
+   "tokens": 248
+  },
+  {
+   "step": 19,
+   "loss": 0.0029,
+   "lr": 1.73761225684005e-05,
+   "tokens": 248
+  },
+  {
+   "step": 20,
+   "loss": 0.0015,
+   "lr": 9.903113209758096e-06,
+   "tokens": 200
+  },
+  {
+   "step": 21,
+   "loss": 0.001,
+   "lr": 4.442719421385944e-06,
+   "tokens": 264
+  },
+  {
+   "step": 22,
+   "loss": 0.0229,
+   "lr": 1.1169173774871478e-06,
+   "tokens": 345
+  }
+ ]
+}

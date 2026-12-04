@@ -1,0 +1,105 @@
+{
+ "name": [
+  "pt1-k1",
+  "pt1-k1-f2",
+  "pt1-k1-f3"
+ ],
+ "base": "qwen3-4b",
+ "trained": {
+  "chinook": "qwen3-4b-pt1-k1",
+  "northwind": "qwen3-4b-pt1-k1-f2",
+  "sakila": "qwen3-4b-pt1-k1-f3"
+ },
+ "rows": [
+  {
+   "questions_set": "Database questions",
+   "condition": "none",
+   "sources": [
+    "chinook",
+    "northwind",
+    "sakila"
+   ],
+   "questions": 118,
+   "right": {
+    "base": [
+     16,
+     16,
+     17
+    ],
+    "trained": [
+     10,
+     11,
+     10
+    ]
+   },
+   "only_base": 10,
+   "only_trained": 4,
+   "p": 0.18,
+   "habits": {
+    "base": {
+     "answers": 354,
+     "called_the_tool": 0.0,
+     "call_as_text": 0.0,
+     "reminded": 0.0,
+     "no_answer": 0.0,
+     "same_call_3_times": 0.0,
+     "tool_calls_per_answer": 0
+    },
+    "trained": {
+     "answers": 354,
+     "called_the_tool": 0.0,
+     "call_as_text": 0.0,
+     "reminded": 0.0,
+     "no_answer": 0.0,
+     "same_call_3_times": 0.0,
+     "tool_calls_per_answer": 0
+    }
+   }
+  },
+  {
+   "questions_set": "Database questions",
+   "condition": "sql",
+   "sources": [
+    "chinook",
+    "northwind",
+    "sakila"
+   ],
+   "questions": 118,
+   "right": {
+    "base": [
+     97,
+     97,
+     98
+    ],
+    "trained": [
+     114,
+     114,
+     114
+    ]
+   },
+   "only_base": 1,
+   "only_trained": 18,
+   "p": 7.6e-05,
+   "habits": {
+    "base": {
+     "answers": 354,
+     "called_the_tool": 1.0,
+     "call_as_text": 0.003,
+     "reminded": 0.031,
+     "no_answer": 0.003,
+     "same_call_3_times": 0.003,
+     "tool_calls_per_answer": 1.18
+    },
+    "trained": {
+     "answers": 354,
+     "called_the_tool": 1.0,
+     "call_as_text": 0.0,
+     "reminded": 0.006,
+     "no_answer": 0.034,
+     "same_call_3_times": 0.034,
+     "tool_calls_per_answer": 2.4
+    }
+   }
+  }
+ ]
+}

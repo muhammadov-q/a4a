@@ -1,0 +1,145 @@
+{
+ "model": "qwen3-8b",
+ "tag": "dbpt1",
+ "min_tasks": 5,
+ "repositories": [
+  {
+   "package": "chinook",
+   "repo": "https://github.com/lerocha/chinook-database",
+   "questions": 54,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [
+     3
+    ],
+    "sql": [
+     50
+    ]
+   },
+   "use": {
+    "sql": {
+     "called_a_tool": [
+      54
+     ],
+     "right_when_called": [
+      50
+     ],
+     "tool_calls": [
+      59
+     ],
+     "tool_errors": [
+      4
+     ],
+     "repaired_calls": [
+      0
+     ],
+     "ended_with_a_call_as_text": [
+      0
+     ]
+    }
+   }
+  },
+  {
+   "package": "northwind",
+   "repo": "https://github.com/jpwhite3/northwind-SQLite3",
+   "questions": 59,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [
+     10
+    ],
+    "sql": [
+     58
+    ]
+   },
+   "use": {
+    "sql": {
+     "called_a_tool": [
+      59
+     ],
+     "right_when_called": [
+      58
+     ],
+     "tool_calls": [
+      60
+     ],
+     "tool_errors": [
+      1
+     ],
+     "repaired_calls": [
+      0
+     ],
+     "ended_with_a_call_as_text": [
+      0
+     ]
+    }
+   }
+  },
+  {
+   "package": "sakila",
+   "repo": "https://github.com/jOOQ/sakila",
+   "questions": 83,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [
+     14
+    ],
+    "sql": [
+     72
+    ]
+   },
+   "use": {
+    "sql": {
+     "called_a_tool": [
+      83
+     ],
+     "right_when_called": [
+      72
+     ],
+     "tool_calls": [
+      84
+     ],
+     "tool_errors": [
+      1
+     ],
+     "repaired_calls": [
+      0
+     ],
+     "ended_with_a_call_as_text": [
+      0
+     ]
+    }
+   }
+  }
+ ],
+ "conditions": [
+  "none",
+  "sql"
+ ],
+ "by_answer": [
+  {
+   "answer": "true or false",
+   "questions": 0,
+   "none": 0,
+   "sql": 0
+  },
+  {
+   "answer": "another value",
+   "questions": 196,
+   "none": 27,
+   "sql": 180
+  }
+ ],
+ "pairs": [
+  {
+   "a": "none",
+   "b": "sql",
+   "only_a": 3,
+   "only_b": 156,
+   "p": 1.8e-42
+  }
+ ]
+}

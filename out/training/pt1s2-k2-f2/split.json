@@ -1,0 +1,184 @@
+{
+ "name": "pt1s2-k2-f2",
+ "teachers": [
+  "qwen3-32b",
+  "qwen3-8b"
+ ],
+ "sets": [
+  "dbpt1"
+ ],
+ "test_share": 0.3,
+ "seed": 2,
+ "folds": 3,
+ "fold": 2,
+ "keep_failed_calls": false,
+ "train": [
+  "chinook",
+  "sakila"
+ ],
+ "test": {
+  "northwind": {
+   "kind": "database",
+   "questions": {
+    "tasks": 39
+   }
+  }
+ },
+ "examples": 201,
+ "dropped": {
+  "runs with a wrong answer": 19,
+  "steps with a failed call": 4,
+  "questions over the limit per table": 82
+ },
+ "per_source": {
+  "chinook": {
+   "runs": 2,
+   "questions": 22,
+   "examples": 85
+  },
+  "sakila": {
+   "runs": 2,
+   "questions": 30,
+   "examples": 116
+  }
+ },
+ "per_element": 2,
+ "questions": 52,
+ "elements": {
+  "chinook": {
+   "Album": {
+    "questions": 2,
+    "of": 6,
+    "examples": 8
+   },
+   "Artist": {
+    "questions": 2,
+    "of": 3,
+    "examples": 8
+   },
+   "Customer": {
+    "questions": 2,
+    "of": 5,
+    "examples": 8
+   },
+   "Employee": {
+    "questions": 2,
+    "of": 4,
+    "examples": 8
+   },
+   "Genre": {
+    "questions": 2,
+    "of": 3,
+    "examples": 8
+   },
+   "Invoice": {
+    "questions": 2,
+    "of": 6,
+    "examples": 8
+   },
+   "InvoiceLine": {
+    "questions": 2,
+    "of": 6,
+    "examples": 6
+   },
+   "MediaType": {
+    "questions": 2,
+    "of": 3,
+    "examples": 8
+   },
+   "Playlist": {
+    "questions": 2,
+    "of": 4,
+    "examples": 8
+   },
+   "PlaylistTrack": {
+    "questions": 2,
+    "of": 6,
+    "examples": 8
+   },
+   "Track": {
+    "questions": 2,
+    "of": 6,
+    "examples": 7
+   }
+  },
+  "sakila": {
+   "actor": {
+    "questions": 2,
+    "of": 6,
+    "examples": 8
+   },
+   "address": {
+    "questions": 2,
+    "of": 6,
+    "examples": 8
+   },
+   "category": {
+    "questions": 2,
+    "of": 4,
+    "examples": 8
+   },
+   "city": {
+    "questions": 2,
+    "of": 6,
+    "examples": 8
+   },
+   "country": {
+    "questions": 2,
+    "of": 4,
+    "examples": 8
+   },
+   "customer": {
+    "questions": 2,
+    "of": 6,
+    "examples": 8
+   },
+   "film": {
+    "questions": 2,
+    "of": 6,
+    "examples": 8
+   },
+   "film_actor": {
+    "questions": 2,
+    "of": 6,
+    "examples": 8
+   },
+   "film_category": {
+    "questions": 2,
+    "of": 6,
+    "examples": 6
+   },
+   "inventory": {
+    "questions": 2,
+    "of": 5,
+    "examples": 8
+   },
+   "language": {
+    "questions": 2,
+    "of": 4,
+    "examples": 8
+   },
+   "payment": {
+    "questions": 2,
+    "of": 5,
+    "examples": 8
+   },
+   "rental": {
+    "questions": 2,
+    "of": 6,
+    "examples": 8
+   },
+   "staff": {
+    "questions": 2,
+    "of": 6,
+    "examples": 8
+   },
+   "store": {
+    "questions": 2,
+    "of": 6,
+    "examples": 6
+   }
+  }
+ },
+ "sha256": "dd95eefaeeb70379fe04a1c7dc4ff0cada6e591bae008cd6b6bee6f6ba337424"
+}

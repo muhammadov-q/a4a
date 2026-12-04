@@ -85,3 +85,8 @@ sbatch --export=ALL,PORT=8004,ADAPTERS="qwen3-1.7b-sft1=/storage/scratch/users/$
 The server answers as `qwen3-1.7b` (the model before training) and as `qwen3-1.7b-sft1` (with the adapter). The adapter's `train_log.json` has the settings, the versions, the SHA-256 of the data and the loss of every step.
 
 For the folds of `a4a train-data --folds 3`, train one adapter per fold and serve them together, up to four (`--max-loras 4`): `ADAPTERS="qwen3-1.7b-sft1=<path> qwen3-1.7b-sft1-f2=<path> qwen3-1.7b-sft1-f3=<path>"`. The `gratis` account allows two RTX 4090 jobs at once, so one server and one training job can run side by side; more training jobs wait in the queue.
+
+## Several steps in one GPU job
+
+When the queue is long, `phases.sbatch` keeps one GPU and runs steps in turn, so the queue is waited for once. The steps are the lines of `~/a4a/phases/<tag>.queue`, which can be added while the job runs: `serve <command>` runs a server until `~/a4a/phases/<tag>.stop` appears, `run <command>` runs to its end, and `end` ends the job. The job scripts above work as commands, for example `serve bash $HOME/vllm/serve_qwen3_32b.sbatch`. It asks for one H100 on `gratis` for up to 10 hours; for a preemptable H100 add `--partition=gpu-invest --qos=job_gpu_preemptable`. The main README, "How many questions per table does the student need?", shows a full run.
+
