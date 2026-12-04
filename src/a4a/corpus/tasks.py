@@ -227,16 +227,23 @@ Reply with one JSON object: {{"code": "..."}}"""},
 
 
 def as_item(code) -> dict | None:
-    """Code from the solver as an item for the sandboxed worker: the statements, and the last line as the expression."""
+    """Code from the solver as an item for the sandboxed worker: the statements, and the last line as the expression.
+    Code that ends with an assignment to one name (`result = ...`) gives the value of that name: the solver often
+    writes it so, although it is asked for an expression."""
     if not isinstance(code, str):
         return None
     try:
         body = ast.parse(code.strip()).body
     except (SyntaxError, ValueError):
         return None
-    if not body or not isinstance(body[-1], ast.Expr):
+    if not body:
         return None
-    return {"module": None, "steps": [ast.unparse(node) for node in body[:-1]], "expression": ast.unparse(body[-1].value), "printed": False}
+    last = body[-1]
+    if isinstance(last, ast.Expr):
+        return {"module": None, "steps": [ast.unparse(node) for node in body[:-1]], "expression": ast.unparse(last.value), "printed": False}
+    if isinstance(last, ast.Assign) and len(last.targets) == 1 and isinstance(last.targets[0], ast.Name):
+        return {"module": None, "steps": [ast.unparse(node) for node in body], "expression": last.targets[0].id, "printed": False}
+    return None
 
 
 async def solvable(exercises: list[dict], api: dict, llm, run_items) -> tuple[list[dict], int]:
