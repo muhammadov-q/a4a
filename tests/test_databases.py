@@ -4,6 +4,9 @@ import asyncio
 import hashlib
 import json
 import sqlite3
+import sys
+from argparse import Namespace
+from collections import Counter
 
 import pytest
 
@@ -14,7 +17,7 @@ from a4a.databases.exercises import exercises_of, report
 from a4a.databases.fetch import checked
 from a4a.repo2tools import pipeline
 from a4a.sources.base import Source
-from a4a.sources.sqlite_database import SqliteDatabase, literal, quoted
+from a4a.sources.sqlite_database import SqliteDatabase, literal, quoted, table_of
 from helpers import ScriptedLLM
 
 
@@ -183,3 +186,81 @@ def test_the_database_benchmark_takes_approved_databases_with_enough_questions(t
     found = databases(5)
     assert [(d["stem"], d["tasks"], d["url"]) for d in found] == [("shop", 6, "https://example.org/shop")] and found[0]["candidate"]["what"] == "a shop"
     assert benchmark.run_tag("db1", "shop", "sql") == "db1-shop-sql-repair" and benchmark.run_file("m", "sql", "db1", "shop").name == "m-tools-db1-shop-sql-repair.jsonl"
+
+
+def test_a_query_belongs_to_the_table_whose_rows_it_counts():
+    assert table_of('SELECT COUNT(*) FROM "sale"') == "sale" and table_of('SELECT MIN("amount"), MAX("amount") FROM "Order Details"') == "Order Details"
+    assert table_of('SELECT parent."id", COUNT(*) FROM "sale" AS child JOIN "shop" AS parent ON child."shop_id" = parent."id" GROUP BY parent."id"') == "sale"  # the child table
+    assert table_of('SELECT COUNT(DISTINCT "FROM") FROM "odd ""from"" name" WHERE "x" = \'a FROM b\'') == 'odd "from" name'  # a quoted FROM is a name, not the keyword
+    with pytest.raises(ValueError):
+        table_of("SELECT 1")
+
+
+def test_per_table_spreads_over_templates_and_columns_and_a_smaller_count_keeps_part_of_a_larger_one():
+    shop = [query(f"shop-{i:03d}", "distinct", f'SELECT COUNT(DISTINCT "{c}") FROM "shop"', i, ["shop", f"shop.{c}"]) for i, c in enumerate("abcd")]
+    shop += [query("shop-010", "filter", 'SELECT COUNT(*) FROM "shop" WHERE "a" = 1', 1, ["shop", "shop.a"]),
+             query("shop-011", "filter", 'SELECT COUNT(*) FROM "shop" WHERE "e" = 1', 1, ["shop", "shop.e"]),
+             query("shop-012", "rows", 'SELECT COUNT(*) FROM "shop"', 3, ["shop"])]
+    sale = [query("shop-020", "rows", 'SELECT COUNT(*) FROM "sale"', 5, ["sale"]),
+            query("shop-021", "most", 'SELECT parent."id", COUNT(*) FROM "sale" AS child JOIN "shop" AS parent ON child."shop_id" = parent."id"', [1, 3], ["sale", "sale.shop_id", "shop", "shop.id"])]
+    for seed in range(5):
+        chosen = [tasks.choose_per_table(shop + sale, count, seed) for count in (1, 2, 3, 5, 50)]
+        ids = [{e["id"] for e in c} for c in chosen]
+        assert all(a <= b for a, b in zip(ids, ids[1:])) and ids[-1] == {e["id"] for e in shop + sale}  # nested; a large count takes all
+        assert [Counter(table_of(e["sql"]) for e in c) for c in chosen[:3]] == [{"shop": 1, "sale": 1}, {"shop": 2, "sale": 2}, {"shop": 3, "sale": 2}]
+        three = [e for e in chosen[2] if table_of(e["sql"]) == "shop"]
+        assert {e["template"] for e in three} == {"distinct", "filter", "rows"}  # one of each template before any template twice
+        columns = [u for e in three for u in e["uses"] if "." in u]
+        assert len(columns) == len(set(columns))  # and a column not taken yet
+        assert chosen == [tasks.choose_per_table(list(reversed(shop + sale)), count, seed) for count in (1, 2, 3, 5, 50)]  # the order of the file does not matter
+
+
+def test_the_report_of_a_choice_per_table_counts_the_questions_of_each_table():
+    exercises = [query("shop-001", "rows", 'SELECT COUNT(*) FROM "shop"', 3, ["shop"]), query("shop-002", "distinct", 'SELECT COUNT(DISTINCT "city") FROM "shop"', 2, ["shop", "shop.city"]),
+                 query("shop-003", "rows", 'SELECT COUNT(*) FROM "sale"', 5, ["sale"])]
+    kept = [tasks.as_exercise(e, "In the shop database, how many? Answer with a number.") for e in exercises[:2]]
+    assert tasks.by_table(exercises, exercises, kept) == {"sale": [1, 1, 0], "shop": [2, 2, 2]}
+    row = {"database": "shop", "exercises": 3, "chosen": 3, "phrased": 3, "written": 2, "by_template": {"rows": [2, 1], "distinct": [1, 1]}, "by_table": tasks.by_table(exercises, exercises, kept)}
+    text = tasks.report([row], per_table=2)
+    assert "At most 2 exercises of each table" in text and "for k = 1 to 2: 1, 1, of 2." in text and "| `shop` | sale | 1 | 1 | 0 |" in text and "| `shop` | shop | 2 | 2 | 2 |" in text
+    assert "## By table" not in tasks.report([{k: v for k, v in row.items() if k != "by_table"}])  # the choice per database reports as before
+
+
+def test_questions_chosen_per_table_are_written_to_a_set_of_their_own(tmp_path, monkeypatch):
+    monkeypatch.setattr(pipeline, "CACHE", tmp_path / "cache")
+    path = shop_database(tmp_path / "shop.sqlite")
+    _, exercises = exercises_of({"name": "shop"}, path)
+    out, listed = tmp_path / "out", tmp_path / "candidates.json"
+    for folder, text in (("exercises", "".join(json.dumps(e) + "\n" for e in exercises)), ("tasks", "the questions made before\n")):
+        (out / folder).mkdir(parents=True)
+        (out / folder / "shop.jsonl").write_text(text)
+    listed.write_text(json.dumps({"databases": [{"name": "shop", "what": "a shop"}]}))
+    writer = ScriptedLLM({("task", e["id"]): [json.dumps({"task": f"In the shop database, find what is asked about {' and '.join(tasks.literals_of(e['sql'])) or 'it'}."})] for e in exercises})
+    solver = ScriptedLLM({("solve", e["id"]): [json.dumps({"sql": e["sql"]})] for e in exercises})  # the verified query: every question is kept
+    logs = []
+
+    def llm(base_url, model, thinking, concurrency, log_path):
+        logs.append(log_path.name)
+        return writer if model == "writer" else solver
+
+    for name, value in (("OUT", out), ("LIST", listed), ("LLM", llm), ("database_path", lambda candidate: path)):
+        monkeypatch.setattr(tasks, name, value)
+    asyncio.run(tasks.run(Namespace(base_url="http://model", model="writer", solver_model="solver", solver_base_url=None, per_table=2, per_database=40,
+                                    name="tasks-per-table", only=None, concurrency=2)))
+    written = [json.loads(line) for line in (out / "tasks-per-table" / "shop.jsonl").read_text().splitlines()]
+    assert Counter(table_of(e["reference_code"][0]) for e in written) == {"shop": 2, "sale": 2}
+    assert (out / "tasks" / "shop.jsonl").read_text() == "the questions made before\n" and not (out / "tasks.md").exists()  # the first set stays as it is
+    assert logs == ["tasks-per-table_llm_log.jsonl", "tasks-per-table_solver_log.jsonl"]
+    record = json.loads((out / "tasks-per-table.json").read_text())
+    verified = Counter(table_of(e["sql"]) for e in exercises)
+    assert record["per_table"] == 2 and "per_database" not in record and record["databases"][0]["by_table"] == {t: [verified[t], 2, 2] for t in ("sale", "shop")}
+    assert f"| `shop` | sale | {verified['sale']} | 2 | 2 |" in (out / "tasks-per-table.md").read_text()
+    assert not (tmp_path / "cache" / "envs" / "examples-shop").exists()
+
+
+@pytest.mark.parametrize("arguments", [["--per-table", "2", "--per-database", "10"], ["--per-table", "0"], ["--per-table", "2", "--name", "exercises"], ["--name", "../tasks"]])
+def test_db_tasks_refuses_two_choices_and_a_name_that_would_write_elsewhere(arguments, monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["db-tasks", "--base-url", "http://model", "--model", "writer", *arguments])
+    monkeypatch.setattr(tasks, "run", lambda args: pytest.fail("must not run"))
+    with pytest.raises(SystemExit):
+        tasks.main()

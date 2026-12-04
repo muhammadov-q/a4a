@@ -15,8 +15,12 @@ Drafts are made from templates over the schema, without a model:
 Every draft names the tables and columns it uses, so what the exercises cover is known when they are made,
 and can be chosen. There is no documented result to compare with: an exercise is a draft whose two runs give
 the same plain value, and its answer comes from the query alone.
+
+Each query belongs to one table (`table_of`): the one whose rows it counts. For `most` that is the child
+table; the parent table is only where its key points.
 """
 
+import re
 import shutil
 from pathlib import Path
 
@@ -28,11 +32,22 @@ STEPS = ["import sqlite3", f"db = sqlite3.connect('file:{DATABASE}?mode=ro', uri
 MAX_VALUE = 60  # a longer text value is not used in a filter
 TEMPLATES = {"rows": "the number of rows of a table", "distinct": "the number of different values of a column", "range": "the smallest and the largest value of a column",
              "filter": "the number of rows with a column's most frequent value", "most": "along a foreign key, the parent row with the most child rows"}
+TOKEN = re.compile(r'"(?:[^"]|"")*"|\'(?:[^\']|\'\')*\'|\w+|\S')  # a quoted name, a text, a word, or one sign
 
 
 def quoted(name: str) -> str:
     """A table or column name as SQL."""
     return '"' + name.replace('"', '""') + '"'
+
+
+def table_of(sql: str) -> str:
+    """The table a query of the templates belongs to: the first one after FROM, whose rows it counts."""
+    tokens = TOKEN.findall(sql)
+    at = next((i for i, token in enumerate(tokens) if token.upper() == "FROM"), None)
+    if at is None or at + 1 == len(tokens):
+        raise ValueError(f"no table after FROM: {sql[:80]}")
+    name = tokens[at + 1]
+    return name[1:-1].replace('""', '"') if name.startswith('"') else name
 
 
 def literal(value) -> str | None:

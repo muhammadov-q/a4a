@@ -2,6 +2,7 @@
 
     uv run a4a train-data --name sft1 [--teachers qwen3-32b qwen3-8b] [--sets bench2 aimed1 db1] [--test-share 0.3] [--seed 1]
     uv run a4a train-data --name sft1-f2 --folds 3 --fold 2
+    uv run a4a train-data --name pt1-k2-f2 --sets dbpt1 --per-element 2 --folds 3 --fold 2
 
 `a4a corpus-benchmark` (the Python tool) and `a4a db-benchmark` (the SQL tool) save every request of a run in
 out/traces/. Each request of a passed run becomes one example: the conversation so far, the tool list, and the
@@ -20,8 +21,15 @@ random with --seed) give no example at all, so the trained model is tested only 
 With --folds 3, every source is tested in one of three folds: fold 1 is that split, and the sources it trains on
 are dealt at random to folds 2 and 3. One model is trained per fold.
 
+With --per-element K, at most K questions of each table of the training databases are learned: the table a
+question's query belongs to (`table_of`). Of the questions with an example, they are chosen as `a4a db-tasks
+--per-table` chooses, with --seed, so the questions of a smaller K are among those of a larger K. A chosen
+question keeps all its examples: every step, from every teacher. The name must say K (`k2`), so the data of
+each K stay apart. Only for database runs; the test sources are split off before, as without it.
+
 Writes out/training/<name>/train.jsonl (one example per line: messages, tools, target, meta), split.json
-(which source is where, with the questions to test on) and report.md.
+(which source is where, with the questions to test on; with --per-element, the questions and examples of each
+table) and report.md.
 """
 
 import argparse
@@ -32,12 +40,15 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from a4a.databases.tasks import choose_per_table
 from a4a.evaluation.run_model import REMINDER
 from a4a.paths import REPO_ROOT
+from a4a.sources.sqlite_database import table_of
 from a4a.traces.format import read_traces
 
 OUT = REPO_ROOT / "out" / "training"
 TRACES = REPO_ROOT / "out" / "traces"
+EXERCISES = REPO_ROOT / "out" / "databases" / "exercises"  # the verified query behind each database question, by its id
 RUN = re.compile(r"^(?P<model>.+?)-tools-(?P<set>[a-z0-9]+)-(?P<stem>.+)-(?P<tool>python|sql)-repair(?:-r(?P<run>\d+))?\.jsonl\.gz$")
 KINDS = {"python": "repository", "sql": "database"}
 QUESTIONS = {"repository": [REPO_ROOT / "out" / "corpus" / "tasks", REPO_ROOT / "out" / "corpus" / "tasks-aimed"],
@@ -119,7 +130,38 @@ def key(example: dict) -> str:
     return hashlib.sha256(json.dumps([example["messages"], example["target"]], sort_keys=True).encode()).hexdigest()
 
 
-def report(name: str, args, split: dict, sources: dict, counts: dict, dropped: Counter) -> str:
+def per_element(questions: dict[str, set[str]], k: int, seed: int, exercises: Path = EXERCISES) -> dict[str, dict[str, dict]]:
+    """For each database, every table with a verified exercise, each with the questions that have an example and the
+    at most `k` of them that are kept: {source: {table: {"available": [ids], "kept": [ids]}}}."""
+    found = {}
+    for stem, ids in sorted(questions.items()):
+        verified = {e["id"]: e for e in map(json.loads, (exercises / f"{stem}.jsonl").read_text(encoding="utf-8").splitlines())}
+        unknown = sorted(ids - set(verified))
+        if unknown:
+            raise ValueError(f"{stem}: no verified exercise for {', '.join(unknown[:5])}")
+        asked = [verified[i] for i in sorted(ids)]
+        kept = {e["id"] for e in choose_per_table(asked, k, seed)}
+        tables = {table_of(e["sql"]): {"available": [], "kept": []} for e in verified.values()}  # a table without a question is shown too
+        for exercise in asked:
+            table = tables[table_of(exercise["sql"])]
+            table["available"].append(exercise["id"])
+            if exercise["id"] in kept:
+                table["kept"].append(exercise["id"])
+        found[stem] = dict(sorted(tables.items()))
+    return found
+
+
+def element_report(elements: dict[str, dict[str, dict]], k: int, seed: int) -> list[str]:
+    rows = [(stem, table, counts) for stem, tables in elements.items() for table, counts in tables.items()]
+    lines = ["", f"## Questions per table (at most {k})", "",
+             f"Of the questions with an example, at most {k} of each table of the training databases, chosen with seed {seed}, spread over the templates and columns; "
+             f"a chosen question keeps all its examples. Tables with {k} questions: {sum(c['questions'] >= k for *_, c in rows)} of {len(rows)}.", "",
+             "| Source | Table | Questions with an example | Kept | Examples |", "| --- | --- | --- | --- | --- |"]
+    lines += [f"| {stem} | {table} | {c['of']} | {c['questions']} | {c['examples']} |" for stem, table, c in rows]
+    return lines
+
+
+def report(name: str, args, split: dict, sources: dict, counts: dict, dropped: Counter, elements: dict | None = None) -> str:
     lines = [f"# Training data `{name}`", "",
              f"Teachers: {', '.join(args.teachers)}. Runs: {', '.join(args.sets)}, the harness that repairs calls. Test sources: {args.test_share:.0%} of each kind, seed {args.seed}"
              + (f"; fold {args.fold} of {args.folds}, in which every source is tested once (fold 1 is that split)." if args.folds > 1 else "."), "",
@@ -134,6 +176,8 @@ def report(name: str, args, split: dict, sources: dict, counts: dict, dropped: C
               f"Left out: {'; '.join(f'{n} {why}' for why, n in dropped.most_common()) or 'nothing'}.",
               *([] if args.keep_failed_calls else ["A step whose call failed stays in the history of the later steps of its run."]),
               "Examples that repeat an earlier one are counted once.", ""]
+    if elements:
+        lines += [*element_report(elements, args.per_element, args.seed), ""]
     return "\n".join(lines)
 
 
@@ -147,9 +191,15 @@ def main() -> None:
     parser.add_argument("--folds", type=int, default=1, help="with more than 1, every source is tested in one fold; fold 1 is the split of --test-share")
     parser.add_argument("--fold", type=int, default=1, help="the fold whose sources are tested, 1 to --folds")
     parser.add_argument("--keep-failed-calls", action="store_true", help="also learn the steps whose tool call came back as an error")
+    parser.add_argument("--per-element", type=int, metavar="K", help="learn at most K questions of each table of the training databases; the name must say kK")
     args = parser.parse_args()
     if not 1 <= args.fold <= args.folds:
         parser.error("--fold must be between 1 and --folds")
+    if args.per_element is not None:
+        if args.per_element < 1:
+            parser.error("--per-element must be at least 1")
+        if not re.search(rf"(?:^|[-_.])k{args.per_element}(?:$|[-_.])", args.name):
+            parser.error(f"with --per-element {args.per_element} the name must say k{args.per_element}, for example {args.name}-k{args.per_element}")
 
     runs = list(teacher_runs(args.teachers, args.sets))
     sources = {stem: kind for stem, kind, *_ in runs}
@@ -158,7 +208,9 @@ def main() -> None:
     split = split_sources(sources, args.test_share, args.seed, args.folds, args.fold)
     if not split["test"]:
         parser.error(f"fold {args.fold} has no source; use fewer folds")
-    seen, examples, dropped = set(), [], Counter()
+    if args.per_element is not None and any(sources[s] != "database" for s in split["train"]):
+        parser.error("--per-element counts questions per table: give --sets with database runs only")
+    candidates, dropped = [], Counter()  # every example in the order of the runs, before repeats are left out
     counts = defaultdict(lambda: {"runs": 0, "questions": set(), "examples": 0})
     for stem, kind, set_name, model, path in runs:
         if stem in split["test"]:
@@ -174,11 +226,32 @@ def main() -> None:
                 if example.pop("failed") and not args.keep_failed_calls:
                     dropped["steps with a failed call"] += 1
                     continue
-                if (k := key(example)) not in seen:
-                    seen.add(k)
-                    step, steps = example.pop("step"), example.pop("steps")
-                    examples.append(example | {"meta": {"source": stem, "kind": kind, "set": set_name, "teacher": model, "task_id": trace["task_id"], "step": step, "steps": steps}})
-                    counts[stem]["examples"] += 1
+                step, steps = example.pop("step"), example.pop("steps")
+                candidates.append(example | {"meta": {"source": stem, "kind": kind, "set": set_name, "teacher": model, "task_id": trace["task_id"], "step": step, "steps": steps}})
+
+    choice, home = None, {}
+    if args.per_element is not None:  # the questions are chosen first; then a chosen question keeps all its examples
+        try:
+            choice = per_element({stem: c["questions"] for stem, c in counts.items()}, args.per_element, args.seed, EXERCISES)
+        except (OSError, ValueError) as error:
+            parser.error(f"--per-element needs the verified exercises of the training databases in out/databases/exercises/: {error}")
+        home = {(stem, i): table for stem, tables in choice.items() for table, t in tables.items() for i in t["available"]}  # the table of each question
+        kept = {(stem, i) for stem, tables in choice.items() for t in tables.values() for i in t["kept"]}
+        if len(home) > len(kept):
+            dropped["questions over the limit per table"] = len(home) - len(kept)
+        for stem, c in counts.items():
+            c["questions"] = {i for i in c["questions"] if (stem, i) in kept}
+        candidates = [e for e in candidates if (e["meta"]["source"], e["meta"]["task_id"]) in kept]
+    seen, examples, by_table = set(), [], Counter()
+    for example in candidates:
+        if (k := key(example)) not in seen:
+            seen.add(k)
+            examples.append(example)
+            source = example["meta"]["source"]
+            counts[source]["examples"] += 1
+            by_table[(source, home.get((source, example["meta"]["task_id"])))] += 1
+    elements = None if choice is None else {stem: {table: {"questions": len(t["kept"]), "of": len(t["available"]), "examples": by_table[(stem, table)]} for table, t in tables.items()}
+                                            for stem, tables in choice.items()}
 
     folder = OUT / args.name
     folder.mkdir(parents=True, exist_ok=True)
@@ -188,9 +261,10 @@ def main() -> None:
               **({"folds": args.folds, "fold": args.fold} if args.folds > 1 else {}), "keep_failed_calls": args.keep_failed_calls,
               "train": split["train"], "test": test, "examples": len(examples), "dropped": dict(dropped),
               "per_source": {s: {**c, "questions": len(c["questions"])} for s, c in counts.items()},
+              **({"per_element": args.per_element, "questions": sum(len(c["questions"]) for c in counts.values()), "elements": elements} if elements is not None else {}),
               "sha256": hashlib.sha256((folder / "train.jsonl").read_bytes()).hexdigest()}
     (folder / "split.json").write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
-    (folder / "report.md").write_text(report(args.name, args, split, sources, counts, dropped), encoding="utf-8")
+    (folder / "report.md").write_text(report(args.name, args, split, sources, counts, dropped, elements), encoding="utf-8")
     print(f"{len(examples)} examples from {len(split['train'])} sources; test sources: {', '.join(split['test'])} -> out/training/{args.name}/")
 
 
