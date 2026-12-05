@@ -85,17 +85,18 @@ def run_programs(programs: list[str], set_name: str, seconds: int = SECONDS) -> 
         drop_box(set_name)
 
 
-async def replies(items: list[dict], model: str, base_url: str, key: str, concurrency: int) -> list[str]:
+async def replies(prompts: list[str], model: str, base_url: str, key: str, concurrency: int) -> list[str]:
+    """The model's reply to each prompt, at temperature 0 with thinking off. Also used by `a4a mbpp-benchmark`."""
     client = AsyncOpenAI(base_url=base_url, api_key=key, timeout=300, max_retries=2)
     limit = asyncio.Semaphore(concurrency)
 
-    async def one(problem: dict) -> str:
+    async def one(prompt: str) -> str:
         async with limit:
-            response = await client.chat.completions.create(model=model, messages=[{"role": "user", "content": ASK.format(prompt=problem["prompt"])}], temperature=0,
+            response = await client.chat.completions.create(model=model, messages=[{"role": "user", "content": prompt}], temperature=0,
                                                             max_tokens=1024, extra_body={"chat_template_kwargs": {"enable_thinking": False}})
             return response.choices[0].message.content or ""
 
-    return await asyncio.gather(*(one(p) for p in items))
+    return await asyncio.gather(*(one(p) for p in prompts))
 
 
 def report(model: str, results: list[dict]) -> str:
@@ -120,7 +121,7 @@ def main() -> None:
     else:
         items = problems()[: args.limit]
         key = os.environ.get("OPENAI_API_KEY") or API_KEY_FILE.read_text().strip()
-        texts = asyncio.run(replies(items, args.model, args.base_url, key, args.concurrency))
+        texts = asyncio.run(replies([ASK.format(prompt=p["prompt"]) for p in items], args.model, args.base_url, key, args.concurrency))
         ran = run_programs([program(p, code_of(t)) for p, t in zip(items, texts)], f"humaneval-{os.getpid()}")  # the key never reaches the sandbox
         OUT.mkdir(parents=True, exist_ok=True)
         out.write_text("".join(json.dumps({"task_id": p["task_id"], **r, "reply": t}) + "\n" for p, t, r in zip(items, texts, ran)), encoding="utf-8")
