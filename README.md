@@ -42,6 +42,7 @@ Author: Kobiljon Muhammadov. Supervisor: Roman Macháček.
 - [Repository layout](#repository-layout)
 - [Reproducing the results](#reproducing-the-results)
 - [Related work](#related-work)
+- [License](#license)
 
 ## The question
 
@@ -1162,3 +1163,7 @@ The figures are drawn by `uv run --with matplotlib python docs/make_figures.py`;
 ## Acknowledgements
 
 Supervised by Roman Macháček. Compute: UBELIX, the HPC cluster of the University of Bern. Models are served with [vLLM](https://github.com/vllm-project/vllm); tools are served with the [Model Context Protocol](https://modelcontextprotocol.io) Python SDK.
+
+## License
+
+The code and its documentation are under the MIT license ([LICENSE](LICENSE)). The data in `out/` is under CC BY 4.0 ([LICENSE-DATA.md](LICENSE-DATA.md)), with two exceptions given there: files made from Spider stay under CC BY-SA 4.0, and text taken from the sources keeps the license of its source.

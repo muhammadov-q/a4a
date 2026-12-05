@@ -3,6 +3,8 @@ name = "a4a"
 version = "0.2.0"
 description = "A4A, Anything for Agents: turn a source of information into verified exercises and tools for LLM agents, and measure whether they help"
 requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE", "LICENSE-DATA.md"]
 dependencies = [
     # same major version as ToolGym's MCP client (1.26); 2.x renamed FastMCP
     "mcp>=1.26,<2",
