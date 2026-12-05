@@ -1,5 +1,5 @@
 {
- "approved": "2026-11-24",
+ "approved": "2026-11-24 (spider, humaneval), 2026-12-05 (mbpp, bird)",
  "benchmarks": [
   {
    "name": "spider",
@@ -28,6 +28,36 @@
      "name": "HumanEval.jsonl.gz",
      "url": "https://raw.githubusercontent.com/openai/human-eval/b9453e8f1865df0a0057a1383767caa400acfbcf/data/HumanEval.jsonl.gz",
      "sha256": "b796127e635a67f93fb35c04f4cb03cf06f38c8072ee7cee8833d7bee06979ef"
+    }
+   ]
+  },
+  {
+   "name": "mbpp",
+   "what": "MBPP: crowd-sourced Python problems, each a short description with 3 assert tests; the test split (task ids 11 to 510) is used",
+   "home": "https://github.com/google-research/google-research/tree/master/mbpp",
+   "paper": "https://arxiv.org/abs/2108.07732",
+   "license": "CC BY 4.0 (the dataset card at https://huggingface.co/datasets/google-research-datasets/mbpp; the repository is under Apache 2.0)",
+   "version": "commit f46ca8374b4cddef97ca4208ad986049d74d296a",
+   "files": [
+    {
+     "name": "mbpp.jsonl",
+     "url": "https://raw.githubusercontent.com/google-research/google-research/f46ca8374b4cddef97ca4208ad986049d74d296a/mbpp/mbpp.jsonl",
+     "sha256": "ccf64ceae9c5403bf50a044cb6d505bfd2a2963ee58338ba268fd65beab92a9f"
+    }
+   ]
+  },
+  {
+   "name": "bird",
+   "what": "BIRD: questions in English over larger SQLite databases, each with a hint ('evidence') and a gold SQL query; the dev set (dev_20240627) is used",
+   "home": "https://bird-bench.github.io/",
+   "paper": "https://arxiv.org/abs/2305.03111",
+   "license": "CC BY-SA 4.0 (stated on the home page since 2024-04-27); files made from it in out/downstream/bird/ are under the same license",
+   "version": "dev.zip linked from the home page (Last-Modified 2024-06-29), fetched on 2026-12-05",
+   "files": [
+    {
+     "name": "dev.zip",
+     "url": "https://bird-bench.oss-cn-beijing.aliyuncs.com/dev.zip",
+     "sha256": "cdd6d19faeb45a23970b98d3ef6c40a87987c95459c2cf12076897a60cf5a630"
     }
    ]
   }

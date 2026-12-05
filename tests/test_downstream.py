@@ -7,7 +7,7 @@ import zipfile
 
 import pytest
 
-from a4a.downstream import fetch, humaneval, report, spider, spider_tasks
+from a4a.downstream import bird_tasks, fetch, humaneval, mbpp, report, spider, spider_tasks
 from a4a.evaluation.exercise_check import check, rows_match
 from a4a.repo2tools import pipeline
 from a4a.training import data
@@ -123,5 +123,87 @@ def test_each_spider_question_ends_in_one_kind():
     assert spider.kind_of({"passed": False, "finish": "max_steps", "answer": None}) == "no_answer"
     assert spider.kind_of({"passed": False, "finish": "answered", "answer": {"error": "no such table: car"}}) == "error"
     assert spider.kind_of({"passed": False, "finish": "answered", "answer": [[2]]}) == "wrong"
-    text = "\n".join(report.spider_kinds({"m": {"kinds": {"right": 1, "error": 2, "no_answer": 3, "wrong": 4}, "calls_per_question": 7.5}}))
+    text = "\n".join(report.sql_kinds({"m": {"kinds": {"right": 1, "error": 2, "no_answer": 3, "wrong": 4}, "calls_per_question": 7.5}}))
     assert "| `m` | 1 | 2 | 3 | 4 | 7.5 |" in text
+
+
+SLOW = "WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n WHERE x < 2000000000) SELECT count(*) FROM n"
+
+
+def bird_zip(path, names=("club",)):
+    """A stand-in for BIRD's dev zip: dev.json and a zip inside it with the databases."""
+    questions = [{"question_id": 0, "db_id": names[0], "question": "How many members are there?", "evidence": "a member is a row of member", "SQL": "SELECT count(*) FROM member",
+                  "difficulty": "simple"},
+                 {"question_id": 1, "db_id": names[0], "question": "List the names.", "evidence": "", "SQL": "SELECT name FROM member ORDER BY name", "difficulty": "moderate"},
+                 {"question_id": 2, "db_id": names[0], "question": "Count to two billion.", "evidence": "", "SQL": SLOW, "difficulty": "challenging"}]
+    inner = path.parent / "dev_databases.zip"
+    with zipfile.ZipFile(inner, "w") as zipped:
+        for name in names:
+            database = path.parent / f"{name}.sqlite"
+            db = sqlite3.connect(database)
+            db.executescript("CREATE TABLE member (id INTEGER PRIMARY KEY, name TEXT); INSERT INTO member VALUES (1, 'Lea'), (2, 'Ana');")
+            db.commit()
+            db.close()
+            zipped.write(database, f"dev_databases/{name}/{name}.sqlite")
+    with zipfile.ZipFile(path, "w") as zipped:
+        zipped.writestr("dev_20240627/dev.json", json.dumps(questions))
+        zipped.write(inner, "dev_20240627/dev_databases.zip")
+    return path
+
+
+def test_the_bird_databases_are_taken_out_of_the_zip_inside_the_zip(tmp_path):
+    found = fetch.extract_bird(bird_zip(tmp_path / "dev.zip"), tmp_path / "dev")
+    assert found["questions"] == 3 and found["databases"] == 1
+    assert sorted(p.name for p in (tmp_path / "dev").iterdir()) == ["database", "dev.json", "extracted.json"]  # the inner zip is deleted
+    assert sorted(p.name for p in (tmp_path / "dev" / "database").iterdir()) == ["club.sqlite"]
+    (tmp_path / "bad").mkdir()
+    with pytest.raises(RuntimeError, match="not plain names"):
+        fetch.extract_bird(bird_zip(tmp_path / "bad" / "dev.zip", names=("club-2",)), tmp_path / "dev2")
+
+
+def test_bird_questions_keep_the_hint_and_a_slow_gold_query_is_stopped(tmp_path, monkeypatch):
+    monkeypatch.setattr(pipeline, "CACHE", tmp_path / "cache")
+    fetch.extract_bird(bird_zip(tmp_path / "dev.zip"), tmp_path / "dev")
+    summary = bird_tasks.build(tmp_path / "dev", tmp_path / "out", max_rows=20, zip_sha256="abc1234567")
+    assert summary["dropped"] == {"the gold query takes longer than 5 seconds": 1} and summary["databases"]["club"] == {"questions": 3, "kept": 2, "ordered": 1}
+    kept = [json.loads(line) for line in (tmp_path / "out" / "tasks" / "club.jsonl").read_text().splitlines()]
+    assert [k["id"] for k in kept] == ["club-0000", "club-0001"] and kept[1]["answer"] == [["Ana"], ["Lea"]] and kept[1]["check"]["ordered"]
+    assert "\nHint: a member is a row of member\n" in kept[0]["task"] and "Hint" not in kept[1]["task"]
+    assert kept[0]["source_repo"] == "bird-dev@abc1234" and kept[0]["provenance"]["difficulty"] == "simple"
+    assert not list((tmp_path / "cache" / "envs").glob("examples-bird-club-*"))
+    assert spider.databases(tmp_path / "out" / "tasks", tmp_path / "dev")[0]["file"] == tmp_path / "dev" / "database" / "club.sqlite"
+    assert "| the gold query takes longer than 5 seconds | 1 |" in bird_tasks.report(summary, 20)
+
+
+def test_bird_runs_never_become_training_data():
+    match = data.RUN.match("qwen3-32b-tools-bird1-formula_1-sql-repair.jsonl.gz")
+    assert match["set"] == spider.SETS["bird"]["tag"] and match["set"] not in ["bench2", "aimed1", "db1"]
+
+
+MBPP_PROBLEM = {"task_id": 11, "text": "Write a function to count the nodes of a tree.", "code": "", "test_setup_code": "root = Node(1, [Node(2, [])])",
+                "test_list": ["assert count(root) == 2", "assert count(Node(3, [])) == 1", "assert count(Node(1, [root])) == 3"], "challenge_test_list": []}
+
+
+def test_an_mbpp_program_is_the_code_then_the_setup_then_the_tests(tmp_path, monkeypatch):
+    prompt = mbpp.ask(MBPP_PROBLEM)
+    assert prompt.startswith("You are an expert Python programmer, and here is your task: Write a function") and "assert count(root) == 2\nassert count(Node(3" in prompt
+    code = "class Node:\n    def __init__(self, value, children):\n        self.children = children\n\ndef count(node):\n    return 1 + sum(count(c) for c in node.children)\n"
+    program = mbpp.program(MBPP_PROBLEM, code)
+    assert program.index("class Node") < program.index("root = Node(1") < program.index("assert count(root)")
+    monkeypatch.setattr(pipeline, "CACHE", tmp_path / "cache")
+    ran = humaneval.run_programs([program, mbpp.program(MBPP_PROBLEM, code.replace("1 +", "2 +"))], "mbpp-test", seconds=3)
+    assert [r["status"] for r in ran] == ["passed", "failed"]
+
+
+def test_only_mbpp_test_problems_are_read(tmp_path):
+    path = tmp_path / "mbpp.jsonl"
+    path.write_text("".join(json.dumps({**MBPP_PROBLEM, "task_id": i}) + "\n" for i in (511, 3, 510, 11)))
+    assert [p["task_id"] for p in mbpp.problems(path)] == [11, 510]
+
+
+def test_the_report_has_a_column_for_each_public_benchmark():
+    found = {"bird": {"qwen3-4b": {"a": False, "b": False}, "qwen3-4b-sft1": {"a": True, "b": False}}, "mbpp": {"qwen3-4b": {"11": True}}}
+    text = report.report(report.rows(found))
+    assert "| Model | Spider dev | Only base / only trained | BIRD dev | Only base / only trained | HumanEval |" in text
+    assert "| `qwen3-4b-sft1` | not run |  | 1 of 2 (50%) | 0 / 1, p = 1 | not run |  | not run |  |" in text
+    assert "| `qwen3-4b` | sft1 | 1 | not run | 50% (50% to 50%) | not run | not run |" in text

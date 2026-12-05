@@ -53,10 +53,13 @@ COMMANDS: dict[str, dict[str, tuple[str, str]]] = {
         "db-variant": ("a4a.databases.variant", "a copy of each database with part of its rows removed, and the questions with their answers computed again"),
     },
     "Public benchmarks: does training help or hurt elsewhere?": {
-        "public-fetch": ("a4a.downstream.fetch", "download the approved public benchmarks (Spider, HumanEval) and check each file against its SHA-256"),
+        "public-fetch": ("a4a.downstream.fetch", "download the approved public benchmarks (Spider, BIRD, HumanEval, MBPP) and check each file against its SHA-256"),
         "spider-tasks": ("a4a.downstream.spider_tasks", "Spider's dev questions with answers from the gold query, run twice in the sandbox"),
         "spider-benchmark": ("a4a.downstream.spider", "score a model on Spider's dev questions with the SQL tool"),
+        "bird-tasks": ("a4a.downstream.bird_tasks", "BIRD's dev questions with answers from the gold query, run twice in the sandbox"),
+        "bird-benchmark": ("a4a.downstream.bird", "score a model on BIRD's dev questions with the SQL tool"),
         "humaneval-benchmark": ("a4a.downstream.humaneval", "score a model on HumanEval; its code runs in the sandbox"),
+        "mbpp-benchmark": ("a4a.downstream.mbpp", "score a model on MBPP's test problems; its code runs in the sandbox"),
         "public-report": ("a4a.downstream.report", "the public benchmarks side by side, each trained student against its untrained base"),
     },
     "Training: a small model on the verified tasks": {

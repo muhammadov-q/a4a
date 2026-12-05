@@ -863,18 +863,23 @@ touch ~/a4a/phases/g.stop
 uv run a4a public-fetch                    # the approved benchmarks; each file must match its SHA-256
 uv run a4a spider-tasks                    # Spider's dev questions, answers from the gold query in the sandbox
 uv run a4a spider-benchmark --model qwen3-4b-rec4 --base-url <url>
+uv run a4a bird-tasks                      # the same for BIRD's dev questions
+uv run a4a bird-benchmark --model qwen3-4b-rec4 --base-url <url>
 uv run a4a humaneval-benchmark --model qwen3-4b-rec4 --base-url <url>
+uv run a4a mbpp-benchmark --model qwen3-4b-rec4 --base-url <url>
 uv run a4a public-report                   # every model side by side; each trained student against its untrained base
 ```
 
-Our own test questions come from the same pipeline as the training data. Two public benchmarks, made by others and never seen by the pipeline, show whether training on the verified tasks carries over, and above all whether it makes a model worse at related work. The list a person approved is `out/downstream/benchmarks.json`, with a fixed address, the license and a SHA-256 for every file.
+Our own test questions come from the same pipeline as the training data. Four public benchmarks, made by others and never seen by the pipeline, show whether training on the verified tasks carries over, and above all whether it makes a model worse at related work. The list a person approved is `out/downstream/benchmarks.json`, with a fixed address, the license and a SHA-256 for every file.
 
 - **Spider** (dev set; https://yale-lily.github.io/spider, CC BY-SA 4.0): questions in English over 20 SQLite databases, each with a gold query. Only the dev questions and their databases are taken out of the zip, and a database file is opened only in the sandbox. The gold query is run twice there; a question is kept when both runs give the same plain rows, at most 20 (`out/downstream/spider/tasks.md`): **964 of 1,034**. Not kept: 38 with more than 20 rows, 30 whose result is too long for the worker, 2 with text that is not UTF-8. The model answers with the same `run_sql` tool, instruction and harness as `a4a db-benchmark`, and gives a JSON value. It is right when the value gives the same rows as the gold query: in order if the query orders its result, with the columns in any order, numbers to 4 decimals. This is close to Spider's execution match, **not its official metric**, which runs the model's query. The files in `out/downstream/spider/` are under CC BY-SA 4.0, like Spider.
 - **HumanEval** (https://github.com/openai/human-eval, MIT, commit `b9453e8`): 164 Python functions to write from their signature and docstring. No tools; the model is asked for the whole function, and the program (the prompt's imports and helpers, the model's function, HumanEval's tests) runs in a sandbox with no network, no home folder and 10 seconds; pass@1 from one answer at temperature 0. HumanEval's own solutions pass 164 of 164 in this harness, as a whole function and as a body.
+- **BIRD** (dev set, version 2024-06-27; https://bird-bench.github.io/, CC BY-SA 4.0): harder questions on 11 larger SQLite databases (up to 598 MB), each with a hint ("evidence", for example what a value means or a formula) and a difficulty. Taken out and checked as Spider is; the hint is part of the question, as in BIRD's usual setting. A gold query that does not finish within 5 seconds is stopped (half the SQL tool's limit). Kept (`out/downstream/bird/tasks.md`): **1,318 of 1,534** (786 simple, 405 moderate, 127 challenging). Not kept: 127 whose result is too long for the worker, 87 with more than 20 rows, 2 slow gold queries. Scored like Spider, so close to BIRD's execution accuracy, **not its official metric**. The files in `out/downstream/bird/` are under CC BY-SA 4.0, like BIRD.
+- **MBPP** (https://github.com/google-research/google-research/tree/master/mbpp, CC BY 4.0 by its dataset card, commit `f46ca83`): the 500 problems of its test split (task ids 11 to 510), each a sentence and three tests. As in the MBPP paper, the model gets the sentence and the tests; the program (the model's code, the problem's setup code, its tests) runs as for HumanEval. MBPP's own solutions pass 498 of 500 here: problems 180 and 493 compare floats exactly, and the last digits differ on this machine; they count the same for every model.
 
 One run per model (temperature 0, thinking off); each trained student is compared with its untrained base question by question, with the exact sign test. Every fold's student is scored on the whole benchmark, since no fold saw any of it.
 
-Results (`out/downstream/report.md`; the trained students are those of the training section, three folds each):
+Results for Spider and HumanEval (`out/downstream/report.md`; the trained students are those of the training section, three folds each; BIRD and MBPP are not run yet):
 
 | Model | Spider dev (964) | HumanEval (164) |
 | --- | --- | --- |
@@ -1098,10 +1103,13 @@ src/a4a/
 │   ├── variant.py           db-variant         a copy of each database with part of its rows removed; the same questions, new answers
 │   └── sql_tool.py                             the SQL tool: an MCP server with `run_sql`, read-only, inside the sandbox
 ├── downstream/              public benchmarks that the pipeline did not make
-│   ├── fetch.py             public-fetch       download the approved benchmarks; keep a file only if its SHA-256 matches; take Spider's dev set out of its zip
+│   ├── fetch.py             public-fetch       download the approved benchmarks; keep a file only if its SHA-256 matches; take Spider's and BIRD's dev sets out of their zips
 │   ├── spider_tasks.py      spider-tasks       Spider's dev questions, with answers from the gold query run twice in the sandbox
-│   ├── spider.py            spider-benchmark   score a model on Spider's dev questions with the SQL tool
+│   ├── spider.py            spider-benchmark   score a model on Spider's dev questions with the SQL tool (and BIRD's, for bird-benchmark)
+│   ├── bird_tasks.py        bird-tasks         BIRD's dev questions with their hints; a gold query slower than 5 s is stopped
+│   ├── bird.py              bird-benchmark     score a model on BIRD's dev questions with the SQL tool
 │   ├── humaneval.py         humaneval-benchmark score a model on HumanEval; its code runs in the sandbox
+│   ├── mbpp.py              mbpp-benchmark     score a model on MBPP's 500 test problems; its code runs in the sandbox
 │   └── report.py            public-report      every model side by side; each trained student against its untrained base
 └── toolgym/                 everything that talks to ToolGym; this repo contains no ToolGym code
     ├── type_inference.py    toolgym-types      types for a generated tool set, checked by running the tools
@@ -1166,4 +1174,4 @@ Supervised by Roman Macháček. Compute: UBELIX, the HPC cluster of the Universi
 
 ## License
 
-The code and its documentation are under the MIT license ([LICENSE](LICENSE)). The data in `out/` is under CC BY 4.0 ([LICENSE-DATA.md](LICENSE-DATA.md)), with two exceptions given there: files made from Spider stay under CC BY-SA 4.0, and text taken from the sources keeps the license of its source.
+The code and its documentation are under the MIT license ([LICENSE](LICENSE)). The data in `out/` is under CC BY 4.0 ([LICENSE-DATA.md](LICENSE-DATA.md)), with two exceptions given there: files made from Spider and BIRD stay under CC BY-SA 4.0, and text taken from the sources keeps the license of its source.
