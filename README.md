@@ -879,24 +879,26 @@ Our own test questions come from the same pipeline as the training data. Four pu
 
 One run per model (temperature 0, thinking off); each trained student is compared with its untrained base question by question, with the exact sign test. Every fold's student is scored on the whole benchmark, since no fold saw any of it.
 
-Results for Spider and HumanEval (`out/downstream/report.md`; the trained students are those of the training section, three folds each; BIRD and MBPP are not run yet):
+Results (`out/downstream/report.md`; the trained students are those of the training section, three folds each):
 
-| Model | Spider dev (964) | HumanEval (164) |
-| --- | --- | --- |
-| Qwen3-1.7B | 13% | 70% |
-| Qwen3-1.7B, trained (`sft1`), three folds | 29%, 21%, 23% | 66%, 60%, 64% |
-| Qwen3-1.7B, trained + recovery (`rec17`) | 22%, 34%, 19% | 65%, 63%, 63% |
-| Qwen3-4B | 17% | 79% |
-| Qwen3-4B, trained (`sft1`) | 23%, 38%, 25% | 76%, 76%, 79% |
-| Qwen3-4B, trained + recovery (`rec4`) | 20%, 24%, 26% | 76%, 81%, 79% |
-| Qwen3-8B (a teacher, for scale) | 43% | 84% |
+| Model | Spider dev (964) | BIRD dev (1,318) | HumanEval (164) | MBPP (500) |
+| --- | --- | --- | --- | --- |
+| Qwen3-1.7B | 13% | 6% | 70% | 47% |
+| Qwen3-1.7B, trained (`sft1`), three folds | 29%, 21%, 23% | 11%, 8%, 8% | 66%, 60%, 64% | 49%, 47%, 47% |
+| Qwen3-1.7B, trained + recovery (`rec17`) | 22%, 34%, 19% | 9%, 12%, 8% | 65%, 63%, 63% | 50%, 50%, 48% |
+| Qwen3-4B | 17% | 10% | 79% | 65% |
+| Qwen3-4B, trained (`sft1`) | 23%, 38%, 25% | 15%, 17%, 13% | 76%, 76%, 79% | 64%, 64%, 64% |
+| Qwen3-4B, trained + recovery (`rec4`) | 20%, 24%, 26% | 13%, 13%, 14% | 76%, 81%, 79% | 63%, 65%, 65% |
+| Qwen3-8B (a teacher, for scale) | 43% | 24% | 84% | 69% |
 
 - **Spider goes up for every trained student**, by 3 to 21 points: all 12 against their untrained base with p ≤ 0.023 (questions only the trained model gets right against only the base: from 79 against 52 up to 244 against 40). The training data of a fold hold two small databases with questions from 5 simple templates, and nothing from Spider. The students stay well below Qwen3-8B.
+- **BIRD goes up for every trained student too**, by 2 to 7 points: all 12 with p ≤ 0.017 (from 68 against 42 up to 125 against 40). BIRD's questions are harder and its databases larger, so every level is lower than on Spider.
 - **HumanEval goes down a little for the 1.7B and not for the 4B.** The 1.7B is lower in all 6 trained models (60% to 66% against 70%), significant in one (p = 0.014); the 4B ends between 76% and 81% against 79%, none significant (p ≥ 0.3).
-- **What changes on Spider** (the last table of the report): the untrained models often guess a table name and give the tool's error as their answer (1.7B: 120 questions, 4B: 266). Training cuts this for the 1.7B (0 to 18) but makes the students loop: no answer, because of the step limit or a run that grew past the 16,384-token context, rises from 36 to 185 to 526 questions (4B: 127 to 103 to 610), with up to 26 tool calls per question (untrained: 3 and 8). Two of the three 4B students trained with recovery examples answer with the error more often (492 and 497).
-- **Absolute Spider scores are low** because nothing tells the model the tables: it has to find them with the tool, as in `a4a db-benchmark`, and the untrained models mostly guess. Published Spider scores put the schema into the question and run the model's query; these numbers are not comparable with them, only with each other.
+- **MBPP does not change.** The 1.7B students score 47% to 50% against 47%, the 4B students 63% to 65% against 65%; no difference is significant (p ≥ 0.14).
+- **What changes on Spider and BIRD** (the last two tables of the report): the untrained models often guess a table name and give the tool's error as their answer (Spider: 1.7B 120 questions, 4B 266; BIRD: 176 and 545). Training cuts this for the 1.7B (Spider 0 to 18, BIRD 0 to 60) but makes the students loop: no answer, because of the step limit or a run that grew past the 16,384-token context, rises on Spider from 36 to 185 to 526 questions (4B: 127 to 103 to 610) and on BIRD from 137 to 278 to 857 (4B: 244 to 144 to 945), with up to 29 tool calls per question. The same two 4B students trained with recovery examples (`rec4` and `rec4-f2`) answer with the error more often on both: 492 and 497 times on Spider, 793 and 786 on BIRD.
+- **Absolute Spider and BIRD scores are low** because nothing tells the model the tables: it has to find them with the tool, as in `a4a db-benchmark`, and the untrained models mostly guess. Published scores put the schema into the question and run the model's query; these numbers are not comparable with them, only with each other.
 
-Limits: one run per model; Spider is scored by the rows of the answer, not by Spider's metric; HumanEval is one benchmark of plain Python, and the students were trained on tool use, not on writing functions. Files made from Spider (`out/downstream/spider/` and the runs `out/runs/*-spider1-*`) are under CC BY-SA 4.0, like Spider.
+Limits: one run per model; Spider and BIRD are scored by the rows of the answer, not by their metrics; HumanEval and MBPP are short functions in plain Python, and the students were trained on tool use, not on writing functions. Files made from Spider or BIRD (`out/downstream/spider/`, `out/downstream/bird/` and the runs `out/runs/*-spider1-*`, `out/runs/*-bird1-*`) are under CC BY-SA 4.0, like Spider and BIRD.
 
 ## Usability: can a small model call the tools
 
