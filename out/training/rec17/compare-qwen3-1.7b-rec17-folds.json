@@ -172,37 +172,135 @@
    "questions": 120,
    "right": {
     "base": [
-     44,
      41,
+     43,
      41
     ],
     "trained": [
-     51,
-     52,
+     55,
+     54,
      53
     ]
    },
-   "only_base": 10,
-   "only_trained": 17,
-   "p": 0.25,
+   "only_base": 9,
+   "only_trained": 23,
+   "p": 0.02,
    "habits": {
     "base": {
      "answers": 360,
-     "called_the_tool": 0.981,
-     "call_as_text": 0.353,
-     "reminded": 0.483,
-     "no_answer": 0.194,
-     "same_call_3_times": 0.522,
-     "tool_calls_per_answer": 10.83
+     "called_the_tool": 0.978,
+     "call_as_text": 0.308,
+     "reminded": 0.478,
+     "no_answer": 0.111,
+     "same_call_3_times": 0.503,
+     "tool_calls_per_answer": 8.1
+    },
+    "trained": {
+     "answers": 360,
+     "called_the_tool": 0.972,
+     "call_as_text": 0.003,
+     "reminded": 0.058,
+     "no_answer": 0.133,
+     "same_call_3_times": 0.572,
+     "tool_calls_per_answer": 11.43
+    }
+   }
+  },
+  {
+   "questions_set": "Documentation questions",
+   "condition": "python-ref",
+   "sources": [
+    "dateutil__dateutil",
+    "more-itertools__more-itertools",
+    "networkx__networkx",
+    "pallets__jinja",
+    "pallets__werkzeug",
+    "pypa__packaging",
+    "sybrenstuvel__python-rsa"
+   ],
+   "questions": 120,
+   "right": {
+    "base": [
+     38,
+     40,
+     39
+    ],
+    "trained": [
+     73,
+     73,
+     74
+    ]
+   },
+   "only_base": 8,
+   "only_trained": 43,
+   "p": 6.9e-07,
+   "habits": {
+    "base": {
+     "answers": 360,
+     "called_the_tool": 0.958,
+     "call_as_text": 0.233,
+     "reminded": 0.433,
+     "no_answer": 0.167,
+     "same_call_3_times": 0.331,
+     "tool_calls_per_answer": 8.96
     },
     "trained": {
      "answers": 360,
      "called_the_tool": 0.975,
      "call_as_text": 0.0,
-     "reminded": 0.061,
-     "no_answer": 0.158,
-     "same_call_3_times": 0.586,
-     "tool_calls_per_answer": 12.39
+     "reminded": 0.056,
+     "no_answer": 0.133,
+     "same_call_3_times": 0.397,
+     "tool_calls_per_answer": 9.58
+    }
+   }
+  },
+  {
+   "questions_set": "Documentation questions",
+   "condition": "python-search",
+   "sources": [
+    "dateutil__dateutil",
+    "more-itertools__more-itertools",
+    "networkx__networkx",
+    "pallets__jinja",
+    "pallets__werkzeug",
+    "pypa__packaging",
+    "sybrenstuvel__python-rsa"
+   ],
+   "questions": 120,
+   "right": {
+    "base": [
+     38,
+     37,
+     39
+    ],
+    "trained": [
+     69,
+     68,
+     68
+    ]
+   },
+   "only_base": 6,
+   "only_trained": 37,
+   "p": 1.6e-06,
+   "habits": {
+    "base": {
+     "answers": 360,
+     "called_the_tool": 0.947,
+     "call_as_text": 0.256,
+     "reminded": 0.514,
+     "no_answer": 0.167,
+     "same_call_3_times": 0.367,
+     "tool_calls_per_answer": 9.35
+    },
+    "trained": {
+     "answers": 360,
+     "called_the_tool": 0.956,
+     "call_as_text": 0.0,
+     "reminded": 0.053,
+     "no_answer": 0.164,
+     "same_call_3_times": 0.414,
+     "tool_calls_per_answer": 11.69
     }
    }
   },
@@ -270,14 +368,112 @@
    "questions": 62,
    "right": {
     "base": [
-     20,
      21,
-     21
+     21,
+     22
     ],
     "trained": [
      27,
      27,
+     28
+    ]
+   },
+   "only_base": 5,
+   "only_trained": 11,
+   "p": 0.21,
+   "habits": {
+    "base": {
+     "answers": 186,
+     "called_the_tool": 0.995,
+     "call_as_text": 0.204,
+     "reminded": 0.446,
+     "no_answer": 0.086,
+     "same_call_3_times": 0.441,
+     "tool_calls_per_answer": 6.98
+    },
+    "trained": {
+     "answers": 186,
+     "called_the_tool": 0.968,
+     "call_as_text": 0.0,
+     "reminded": 0.059,
+     "no_answer": 0.172,
+     "same_call_3_times": 0.468,
+     "tool_calls_per_answer": 11.85
+    }
+   }
+  },
+  {
+   "questions_set": "Aimed questions",
+   "condition": "python-ref",
+   "sources": [
+    "dateutil__dateutil",
+    "more-itertools__more-itertools",
+    "networkx__networkx",
+    "pallets__jinja",
+    "pallets__werkzeug",
+    "pypa__packaging",
+    "sybrenstuvel__python-rsa"
+   ],
+   "questions": 62,
+   "right": {
+    "base": [
+     31,
+     29,
      29
+    ],
+    "trained": [
+     33,
+     34,
+     34
+    ]
+   },
+   "only_base": 9,
+   "only_trained": 11,
+   "p": 0.82,
+   "habits": {
+    "base": {
+     "answers": 186,
+     "called_the_tool": 1.0,
+     "call_as_text": 0.145,
+     "reminded": 0.349,
+     "no_answer": 0.097,
+     "same_call_3_times": 0.226,
+     "tool_calls_per_answer": 5.96
+    },
+    "trained": {
+     "answers": 186,
+     "called_the_tool": 1.0,
+     "call_as_text": 0.0,
+     "reminded": 0.011,
+     "no_answer": 0.215,
+     "same_call_3_times": 0.36,
+     "tool_calls_per_answer": 12.3
+    }
+   }
+  },
+  {
+   "questions_set": "Aimed questions",
+   "condition": "python-search",
+   "sources": [
+    "dateutil__dateutil",
+    "more-itertools__more-itertools",
+    "networkx__networkx",
+    "pallets__jinja",
+    "pallets__werkzeug",
+    "pypa__packaging",
+    "sybrenstuvel__python-rsa"
+   ],
+   "questions": 62,
+   "right": {
+    "base": [
+     20,
+     22,
+     19
+    ],
+    "trained": [
+     27,
+     28,
+     27
     ]
    },
    "only_base": 7,
@@ -286,21 +482,21 @@
    "habits": {
     "base": {
      "answers": 186,
-     "called_the_tool": 1.0,
-     "call_as_text": 0.269,
-     "reminded": 0.5,
-     "no_answer": 0.081,
-     "same_call_3_times": 0.511,
-     "tool_calls_per_answer": 7.68
+     "called_the_tool": 0.984,
+     "call_as_text": 0.328,
+     "reminded": 0.452,
+     "no_answer": 0.258,
+     "same_call_3_times": 0.441,
+     "tool_calls_per_answer": 12.69
     },
     "trained": {
      "answers": 186,
-     "called_the_tool": 0.968,
+     "called_the_tool": 0.995,
      "call_as_text": 0.0,
-     "reminded": 0.048,
-     "no_answer": 0.188,
-     "same_call_3_times": 0.473,
-     "tool_calls_per_answer": 13.34
+     "reminded": 0.065,
+     "no_answer": 0.237,
+     "same_call_3_times": 0.457,
+     "tool_calls_per_answer": 15.11
     }
    }
   }

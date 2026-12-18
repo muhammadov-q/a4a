@@ -3,7 +3,7 @@
  "tag": "aimed1",
  "tasks": "tasks-aimed",
  "strict": false,
- "min_tasks": 8,
+ "min_tasks": 1,
  "repositories": [
   {
    "package": "dateutil",
@@ -19,10 +19,12 @@
     ],
     "tools": [],
     "python": [
+     8,
      7,
-     9,
      7
-    ]
+    ],
+    "python-ref": [],
+    "python-search": []
    },
    "use": {
     "python": {
@@ -32,24 +34,24 @@
       14
      ],
      "right_when_called": [
+      8,
       7,
-      9,
       7
      ],
      "tool_calls": [
-      250,
-      135,
-      181
+      272,
+      291,
+      220
      ],
      "tool_errors": [
-      242,
-      125,
-      172
+      265,
+      284,
+      212
      ],
      "repaired_calls": [
-      5,
-      0,
-      1
+      9,
+      3,
+      2
      ],
      "ended_with_a_call_as_text": [
       0,
@@ -60,6 +62,36 @@
    }
   },
   {
+   "package": "mcp",
+   "repo": "https://github.com/modelcontextprotocol/python-sdk",
+   "questions": 4,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [],
+    "tools": [],
+    "python": [],
+    "python-ref": [],
+    "python-search": []
+   },
+   "use": {}
+  },
+  {
+   "package": "more_itertools",
+   "repo": "https://github.com/more-itertools/more-itertools",
+   "questions": 5,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [],
+    "tools": [],
+    "python": [],
+    "python-ref": [],
+    "python-search": []
+   },
+   "use": {}
+  },
+  {
    "package": "networkx",
    "repo": "https://github.com/networkx/networkx",
    "questions": 14,
@@ -68,7 +100,24 @@
    "right": {
     "none": [],
     "tools": [],
-    "python": []
+    "python": [],
+    "python-ref": [],
+    "python-search": []
+   },
+   "use": {}
+  },
+  {
+   "package": "jinja2",
+   "repo": "https://github.com/pallets/jinja",
+   "questions": 3,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [],
+    "tools": [],
+    "python": [],
+    "python-ref": [],
+    "python-search": []
    },
    "use": {}
   },
@@ -87,9 +136,11 @@
     "tools": [],
     "python": [
      4,
-     4,
-     5
-    ]
+     3,
+     4
+    ],
+    "python-ref": [],
+    "python-search": []
    },
    "use": {
     "python": {
@@ -100,23 +151,23 @@
      ],
      "right_when_called": [
       4,
-      4,
-      5
+      3,
+      4
      ],
      "tool_calls": [
-      292,
-      292,
-      253
+      291,
+      326,
+      291
      ],
      "tool_errors": [
-      286,
-      286,
-      246
+      285,
+      321,
+      285
      ],
      "repaired_calls": [
       11,
-      9,
-      8
+      12,
+      11
      ],
      "ended_with_a_call_as_text": [
       0,
@@ -135,7 +186,24 @@
    "right": {
     "none": [],
     "tools": [],
-    "python": []
+    "python": [],
+    "python-ref": [],
+    "python-search": []
+   },
+   "use": {}
+  },
+  {
+   "package": "rsa",
+   "repo": "https://github.com/sybrenstuvel/python-rsa",
+   "questions": 3,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [],
+    "tools": [],
+    "python": [],
+    "python-ref": [],
+    "python-search": []
    },
    "use": {}
   }
@@ -149,7 +217,7 @@
    "answer": "true or false",
    "questions": 7,
    "none": 5,
-   "python": 2
+   "python": 3
   },
   {
    "answer": "another value",
@@ -162,9 +230,9 @@
   {
    "a": "none",
    "b": "python",
-   "only_a": 6,
+   "only_a": 5,
    "only_b": 7,
-   "p": 1.0
+   "p": 0.77
   }
  ]
 }

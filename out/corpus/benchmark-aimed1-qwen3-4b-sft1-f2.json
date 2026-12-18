@@ -77,13 +77,13 @@
       3
      ],
      "tool_calls": [
-      47,
-      47,
+      14,
+      12,
       47
      ],
      "tool_errors": [
-      43,
-      43,
+      9,
+      8,
       43
      ],
      "repaired_calls": [
@@ -196,8 +196,8 @@
     "python": {
      "called_a_tool": [
       13,
-      14,
-      12
+      13,
+      13
      ],
      "right_when_called": [
       7,
@@ -205,19 +205,19 @@
       7
      ],
      "tool_calls": [
-      110,
-      142,
-      102
+      111,
+      103,
+      111
      ],
      "tool_errors": [
-      95,
-      133,
-      94
+      96,
+      94,
+      96
      ],
      "repaired_calls": [
       1,
-      1,
-      0
+      0,
+      1
      ],
      "ended_with_a_call_as_text": [
       0,

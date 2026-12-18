@@ -24,10 +24,10 @@ Means over the runs.
 
 | Package | Condition | Questions with a tool call | Right among those | Tool calls | Calls that gave an error | Calls written as text, and run |
 | --- | --- | --- | --- | --- | --- | --- |
-| `more_itertools` | one python tool | 5.0 of 5 | 3.0 | 47.0 | 43.0 | 0.0 |
+| `more_itertools` | one python tool | 5.0 of 5 | 3.0 | 24.3 | 20.0 | 0.0 |
 | `more_itertools` | python tool + reference (elements used) | 5.0 of 5 | 3.0 | 5.0 | 0.0 | 0.0 |
 | `more_itertools` | python tool + reference (search) | 5.0 of 5 | 3.0 | 5.0 | 0.0 | 0.0 |
-| `networkx` | one python tool | 13.0 of 14 | 7.3 | 118.0 | 107.3 | 0.7 |
+| `networkx` | one python tool | 13.0 of 14 | 7.3 | 108.3 | 95.3 | 0.7 |
 | `networkx` | python tool + reference (elements used) | 14.0 of 14 | 13.0 | 54.0 | 41.0 | 0.0 |
 | `networkx` | python tool + reference (search) | 14.0 of 14 | 12.3 | 80.7 | 68.3 | 2.7 |
 | `packaging` | one python tool | 10.0 of 10 | 6.0 | 63.0 | 49.0 | 0.0 |

@@ -49,9 +49,9 @@
     ],
     "tools": [],
     "python": [
-     1,
      2,
-     1
+     1,
+     2
     ],
     "python-ref": [
      2,
@@ -72,19 +72,19 @@
       5
      ],
      "right_when_called": [
-      1,
       2,
-      1
+      1,
+      2
      ],
      "tool_calls": [
-      32,
       28,
-      30
+      31,
+      28
      ],
      "tool_errors": [
-      31,
       26,
-      29
+      30,
+      26
      ],
      "repaired_calls": [
       0,
@@ -196,21 +196,21 @@
     "python": {
      "called_a_tool": [
       14,
-      13,
+      14,
       14
      ],
      "right_when_called": [
       6,
-      5,
+      6,
       6
      ],
      "tool_calls": [
-      53,
-      51,
+      52,
+      52,
       51
      ],
      "tool_errors": [
-      46,
+      45,
       45,
       44
      ],
@@ -335,9 +335,9 @@
     ],
     "tools": [],
     "python": [
-     1,
-     1,
-     1
+     2,
+     2,
+     2
     ],
     "python-ref": [
      5,
@@ -355,22 +355,22 @@
      "called_a_tool": [
       10,
       10,
-      9
+      10
      ],
      "right_when_called": [
-      1,
-      1,
-      1
+      2,
+      2,
+      2
      ],
      "tool_calls": [
-      66,
-      66,
-      68
+      58,
+      56,
+      60
      ],
      "tool_errors": [
-      64,
-      64,
-      67
+      55,
+      53,
+      57
      ],
      "repaired_calls": [
       0,
@@ -484,7 +484,7 @@
    "answer": "another value",
    "questions": 27,
    "none": 2,
-   "python": 8,
+   "python": 10,
    "python-ref": 14,
    "python-search": 15
   }
@@ -494,8 +494,8 @@
    "a": "none",
    "b": "python",
    "only_a": 3,
-   "only_b": 8,
-   "p": 0.23
+   "only_b": 10,
+   "p": 0.092
   },
   {
    "a": "none",
@@ -514,16 +514,16 @@
   {
    "a": "python",
    "b": "python-ref",
-   "only_a": 3,
-   "only_b": 11,
-   "p": 0.057
+   "only_a": 4,
+   "only_b": 10,
+   "p": 0.18
   },
   {
    "a": "python",
    "b": "python-search",
    "only_a": 3,
-   "only_b": 12,
-   "p": 0.035
+   "only_b": 10,
+   "p": 0.092
   },
   {
    "a": "python-ref",

@@ -24,10 +24,10 @@ Means over the runs.
 
 | Package | Condition | Questions with a tool call | Right among those | Tool calls | Calls that gave an error | Calls written as text, and run |
 | --- | --- | --- | --- | --- | --- | --- |
-| `jinja2` | one python tool | 2.0 of 3 | 1.0 | 38.0 | 38.0 | 0.0 |
+| `jinja2` | one python tool | 2.0 of 3 | 1.0 | 20.7 | 20.7 | 0.0 |
 | `jinja2` | python tool + reference (elements used) | 3.0 of 3 | 1.0 | 77.3 | 76.3 | 0.0 |
 | `jinja2` | python tool + reference (search) | 3.0 of 3 | 1.0 | 40.0 | 39.3 | 0.0 |
-| `rsa` | one python tool | 3.0 of 3 | 1.0 | 80.0 | 80.0 | 0.0 |
+| `rsa` | one python tool | 3.0 of 3 | 1.0 | 42.3 | 42.3 | 0.0 |
 | `rsa` | python tool + reference (elements used) | 3.0 of 3 | 2.0 | 42.0 | 40.0 | 0.0 |
 | `rsa` | python tool + reference (search) | 2.7 of 3 | 2.0 | 20.0 | 4.7 | 0.0 |
 

@@ -9,9 +9,9 @@ A cell is the number of right answers: the mean of the runs, then each run in br
 | Database questions | no tool | 40 | 2.0 (5%) (2, 2, 2) | 0.0 (0%) (0, 0, 0) | 2 | 0 | 0.5 |
 | Database questions | SQL tool | 40 | 18.0 (45%) (18, 18, 18) | 33.0 (82%) (33, 33, 33) | 4 | 19 | 0.0026 |
 | Documentation questions | no tool | 27 | 4.0 (15%) (4, 4, 4) | 9.0 (33%) (9, 9, 9) | 0 | 5 | 0.062 |
-| Documentation questions | Python tool | 27 | 7.3 (27%) (8, 7, 7) | 10.0 (37%) (10, 10, 10) | 3 | 5 | 0.73 |
+| Documentation questions | Python tool | 27 | 8.0 (30%) (8, 9, 7) | 10.3 (38%) (10, 11, 10) | 3 | 5 | 0.73 |
 | Aimed questions | no tool | 27 | 7.0 (26%) (7, 7, 7) | 10.0 (37%) (10, 10, 10) | 1 | 4 | 0.38 |
-| Aimed questions | Python tool | 27 | 11.7 (43%) (11, 12, 12) | 12.0 (44%) (11, 13, 12) | 5 | 5 | 1 |
+| Aimed questions | Python tool | 27 | 11.0 (41%) (11, 11, 11) | 11.0 (41%) (12, 10, 11) | 4 | 5 | 1 |
 
 ## How the student worked
 
@@ -25,9 +25,9 @@ Shares of all answers over the runs.
 | Database questions | SQL tool | qwen3-1.7b-sft2 | 100% | 7.84 | 15% | 0% | 0% | 18% |
 | Documentation questions | no tool | qwen3-1.7b | 0% | 0 | 0% | 0% | 7% | 0% |
 | Documentation questions | no tool | qwen3-1.7b-sft2 | 0% | 0 | 0% | 0% | 4% | 0% |
-| Documentation questions | Python tool | qwen3-1.7b | 98% | 12.25 | 59% | 38% | 48% | 24% |
-| Documentation questions | Python tool | qwen3-1.7b-sft2 | 80% | 15.51 | 37% | 2% | 20% | 41% |
+| Documentation questions | Python tool | qwen3-1.7b | 95% | 8.93 | 57% | 24% | 44% | 15% |
+| Documentation questions | Python tool | qwen3-1.7b-sft2 | 82% | 15.63 | 37% | 1% | 18% | 41% |
 | Aimed questions | no tool | qwen3-1.7b | 0% | 0 | 0% | 0% | 4% | 0% |
 | Aimed questions | no tool | qwen3-1.7b-sft2 | 0% | 0 | 0% | 0% | 0% | 0% |
-| Aimed questions | Python tool | qwen3-1.7b | 100% | 8.21 | 46% | 25% | 38% | 12% |
-| Aimed questions | Python tool | qwen3-1.7b-sft2 | 100% | 17.32 | 41% | 10% | 2% | 41% |
+| Aimed questions | Python tool | qwen3-1.7b | 100% | 7.12 | 41% | 17% | 38% | 11% |
+| Aimed questions | Python tool | qwen3-1.7b-sft2 | 100% | 20.88 | 51% | 21% | 1% | 49% |
