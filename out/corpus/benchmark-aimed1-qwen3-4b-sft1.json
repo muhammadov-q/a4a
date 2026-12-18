@@ -20,7 +20,7 @@
     "tools": [],
     "python": [
      8,
-     8,
+     7,
      8
     ],
     "python-ref": [
@@ -43,17 +43,17 @@
      ],
      "right_when_called": [
       8,
-      8,
+      7,
       8
      ],
      "tool_calls": [
-      133,
       172,
+      210,
       172
      ],
      "tool_errors": [
-      122,
       162,
+      201,
       162
      ],
      "repaired_calls": [
@@ -208,7 +208,7 @@
     "tools": [],
     "python": [
      6,
-     6,
+     5,
      5
     ],
     "python-ref": [
@@ -231,18 +231,18 @@
      ],
      "right_when_called": [
       6,
-      6,
+      5,
       5
      ],
      "tool_calls": [
-      107,
-      103,
-      108
+      172,
+      175,
+      175
      ],
      "tool_errors": [
-      98,
-      94,
-      98
+      163,
+      167,
+      167
      ],
      "repaired_calls": [
       0,

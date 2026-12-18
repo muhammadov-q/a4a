@@ -49,7 +49,7 @@
     ],
     "tools": [],
     "python": [
-     2,
+     3,
      2,
      2
     ],
@@ -72,18 +72,18 @@
       5
      ],
      "right_when_called": [
-      2,
+      3,
       2,
       2
      ],
      "tool_calls": [
-      63,
-      62,
+      45,
+      61,
       62
      ],
      "tool_errors": [
-      62,
-      61,
+      43,
+      60,
       61
      ],
      "repaired_calls": [
@@ -178,7 +178,7 @@
     "tools": [],
     "python": [
      6,
-     6,
+     7,
      7
     ],
     "python-ref": [
@@ -196,23 +196,23 @@
     "python": {
      "called_a_tool": [
       13,
-      13,
+      14,
       14
      ],
      "right_when_called": [
       6,
-      6,
+      7,
       7
      ],
      "tool_calls": [
-      87,
-      92,
-      93
+      86,
+      94,
+      96
      ],
      "tool_errors": [
-      80,
-      85,
-      86
+      79,
+      87,
+      89
      ],
      "repaired_calls": [
       0,
@@ -335,9 +335,9 @@
     ],
     "tools": [],
     "python": [
-     5,
-     5,
-     5
+     4,
+     4,
+     4
     ],
     "python-ref": [
      7,
@@ -353,24 +353,24 @@
    "use": {
     "python": {
      "called_a_tool": [
-      10,
-      10,
-      9
+      9,
+      9,
+      10
      ],
      "right_when_called": [
-      5,
-      5,
-      5
+      4,
+      4,
+      4
      ],
      "tool_calls": [
-      101,
-      94,
-      96
+      98,
+      107,
+      108
      ],
      "tool_errors": [
-      96,
-      89,
-      92
+      94,
+      103,
+      103
      ],
      "repaired_calls": [
       0,
@@ -476,7 +476,7 @@
    "answer": "true or false",
    "questions": 2,
    "none": 1,
-   "python": 1,
+   "python": 0,
    "python-ref": 2,
    "python-search": 1
   },
@@ -484,7 +484,7 @@
    "answer": "another value",
    "questions": 27,
    "none": 3,
-   "python": 12,
+   "python": 13,
    "python-ref": 15,
    "python-search": 13
   }
@@ -521,8 +521,8 @@
   {
    "a": "python",
    "b": "python-search",
-   "only_a": 6,
-   "only_b": 7,
+   "only_a": 5,
+   "only_b": 6,
    "p": 1.0
   },
   {

@@ -536,11 +536,11 @@ Results on the 7 libraries (documentation questions / aimed questions, 120 / 62,
 
 | Model | Python tool | + reference (elements used) | + reference (search) |
 | --- | --- | --- | --- |
-| Qwen3-1.7B | 35 / 33 | 32 / 48 | 32 / 33 |
-| Qwen3-1.7B, trained | 41 / 30 | 60 / 59 | 60 / 53 |
-| Qwen3-1.7B, trained + recovery | 43 / 45 | 61 / 54 | 57 / 44 |
-| Qwen3-4B | 54 / 52 | 74 / 82 | 68 / 68 |
-| Qwen3-4B, trained | 51 / 51 | 76 / 81 | 75 / 73 |
+| Qwen3-1.7B | 35 / 34 | 32 / 48 | 32 / 33 |
+| Qwen3-1.7B, trained | 43 / 33 | 60 / 59 | 60 / 53 |
+| Qwen3-1.7B, trained + recovery | 45 / 44 | 61 / 54 | 57 / 44 |
+| Qwen3-4B | 57 / 51 | 74 / 82 | 68 / 68 |
+| Qwen3-4B, trained | 53 / 51 | 76 / 81 | 75 / 73 |
 | Qwen3-4B, trained + recovery | 53 / 53 | 80 / 88 | 79 / 78 |
 | Qwen3-8B | 58 / 57 | 74 / 81 | 58 / 71 |
 | Qwen3-32B | 68 / 65 | 89 / 85 | 85 / 78 |
@@ -549,17 +549,17 @@ Sign tests on the first run of each of the 182 questions (both sets together; qu
 
 | Comparison | Only the first | Only the second | p |
 | --- | --- | --- | --- |
-| Qwen3-4B: Python tool against + search | 22 | 45 | 0.0067 |
+| Qwen3-4B: Python tool against + search | 18 | 40 | 0.0054 |
 | Qwen3-4B, trained + recovery: Python tool against + search | 11 | 58 | 7.6e-9 |
 | Qwen3-32B: Python tool against + search | 11 | 42 | 2.2e-5 |
 | Qwen3-8B: Python tool against + search | 29 | 35 | 0.53 |
-| Qwen3-1.7B: Python tool against + search | 40 | 34 | 0.56 |
+| Qwen3-1.7B: Python tool against + search | 40 | 36 | 0.73 |
 | + search: Qwen3-1.7B against trained | 12 | 57 | 3.7e-8 |
 | + search: Qwen3-4B against trained + recovery | 9 | 30 | 0.0011 |
 | + search: Qwen3-4B trained + recovery against Qwen3-32B | 14 | 21 | 0.31 |
 
-- **The reference brings what training did not.** Without it, training does not move the students on libraries they never saw (about 50% for the 4B). With the search reference, the trained 4B gets 79% / 78%, and the difference to the 32B with the same reference is not significant.
-- **Training makes the reference usable.** The untrained 1.7B gains nothing significant from either reference (p = 0.6 and 0.56); trained, it goes from 32% to 60% with the search reference. The untrained 4B gains from it too (54% / 52% to 68% / 68%), and training adds about 10 points on top.
+- **The reference brings what training did not.** Without it, training moves the students little on libraries they never saw (about 52% for the 4B; the 1.7B gains up to 10 points, see the training section). With the search reference, the trained 4B gets 79% / 78%, and the difference to the 32B with the same reference is not significant.
+- **Training makes the reference usable.** The untrained 1.7B gains nothing significant from either reference (p = 0.42 and 0.73); trained, it goes from 32% to 60% with the search reference. The untrained 4B gains from it too (57% / 51% to 68% / 68%), and training adds about 10 points on top.
 - **The search reference is weaker than the best case**, by up to 16 points, because it finds only about half of the names the answers use. The 8B gains nothing from it on the documentation questions (58% both).
 
 Limits. 7 libraries, 182 questions, one model family. The best-case reference is the text the questions were checked with, so it is an upper bound and not a fair condition. Temperature is 0, so the 3 runs of a model differ only a little.
@@ -680,31 +680,31 @@ Can the verified questions teach a small model to use a tool on a source it has 
 | Questions | Condition | Questions | Qwen3-1.7B | After training | Only before | Only after | p | Qwen3-8B | Qwen3-32B |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Database | SQL tool | 118 | 52 (44%) | 105.7 (90%) | 2 | 57 | 6e-15 | 89% | 93% |
-| Documentation | Python tool | 120 | 42 (35%) | 49.3 (41%) | 8 | 15 | 0.21 | 58% | 68% |
-| Aimed | Python tool | 62 | 20.7 (33%) | 18.3 (30%) | 11 | 9 | 0.82 | 61% | 63% |
+| Documentation | Python tool | 120 | 41.7 (35%) | 52 (43%) | 11 | 23 | 0.058 | 58% | 68% |
+| Aimed | Python tool | 62 | 21.3 (34%) | 20.7 (33%) | 10 | 10 | 1 | 61% | 63% |
 | Documentation | no tool | 120 | 32.7 (27%) | 49 (41%) | 2 | 19 | 0.0002 | 45% | 58% |
 
 - **On databases it has not seen, the trained student doubles and reaches Qwen3-8B:** 44% to 90% with the SQL tool, and in every fold (45% to 87%, 44% to 97%, 44% to 85%). Before training it needed the reminder in 58% of its answers; after, in 2%.
-- **On libraries it has not seen, training does not help with the tool.** The small model sends the same failing call again and again (three times in a row in 52% to 60% of its answers, before and after training).
+- **On libraries it has not seen, training helps little with the tool.** Documentation questions go from 35% to 43% (p = 0.058), aimed questions stay (34% and 33%). The small model sends the same failing call again and again (three times in a row in 44% to 58% of its answers, before and after training).
 - **Without a tool, documentation questions rise from 27% to 41%,** though training saw only runs with a tool. Read by hand, of the 19 questions only the trained model gets right, 7 were the right value in another shape before (`{"status_code": 404}` for `404`), 7 were true or false where a number or a string was asked, and 5 had another value. So mostly the form of the answer, learned from the teachers' final answers.
 
 Two variants on fold 1, neither of which helps:
 
-- **Keeping the failed steps** (`a4a train-data --keep-failed-calls`, `sft2`, 1,094 examples): database 82% (87% without them), documentation 37% (37%), aimed 44% (36%). The student learns to send more calls (7.8 per database answer against 2.2) and runs out of steps more often.
-- **Not running a repeated call** (`--no-repeat` in `run-model`, `corpus-benchmark`, `db-benchmark` and `train-compare`): a call the same as an earlier one of the run is not run again, and the model is told so. Untrained: database 45% to 50%, documentation 27% to 28%, aimed 43% to 35%. Trained: 87% to 86%, 37% to 33%, 36% to 51%. All within chance: on the first run at most 4 questions change on either side (sign test p ≥ 0.38). Both models go on sending the blocked call: the loop is not caused by the harness, and a message does not stop it.
+- **Keeping the failed steps** (`a4a train-data --keep-failed-calls`, `sft2`, 1,094 examples): database 82% (87% without them), documentation 38% (37%), aimed 41% (41%). The student learns to send more calls (7.8 per database answer against 2.2) and runs out of steps more often.
+- **Not running a repeated call** (`--no-repeat` in `run-model`, `corpus-benchmark`, `db-benchmark` and `train-compare`): a call the same as an earlier one of the run is not run again, and the model is told so. Untrained: database 45% to 50%, documentation 30% to 28%, aimed 41% to 35%. Trained: 87% to 86%, 37% to 33%, 41% to 51%. All within chance: on the first run at most 4 questions change on either side (sign test p ≥ 0.38). Both models go on sending the blocked call: the loop is not caused by the harness, and a message does not stop it.
 
 **A larger student, Qwen3-4B,** on the same three folds with the same data and settings (one adapter per fold, 7 to 10 minutes each; `--model Qwen/Qwen3-4B`):
 
 | Questions | Condition | Questions | Qwen3-4B | After training | Only before | Only after | p |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Database | SQL tool | 118 | 97.3 (82%) | 114 (97%) | 0 | 17 | 1.5e-05 |
-| Documentation | Python tool | 120 | 65.3 (54%) | 61.7 (51%) | 20 | 14 | 0.39 |
-| Aimed | Python tool | 62 | 32.3 (52%) | 31.7 (51%) | 7 | 5 | 0.77 |
+| Documentation | Python tool | 120 | 68.7 (57%) | 63.3 (53%) | 19 | 14 | 0.49 |
+| Aimed | Python tool | 62 | 31.7 (51%) | 31.3 (51%) | 5 | 5 | 1 |
 
 - **On databases it reaches the teachers** (97%, 114 of 118, against 89% and 93%; the teachers made one run, so the difference is not tested), and every fold goes up (78% to 98%, 82% to 97%, 88% to 95%).
-- **On libraries there is still no gain, and training makes the loop worse:** the same call three times in a row in 19% of the answers before and 36% after, no answer in 9% before and 30% after, 6.3 calls per answer before and 13.8 after.
+- **On libraries there is still no gain, and training makes the loop worse:** the same call three times in a row in 21% of the answers before and 36% after, no answer in 12% before and 28% after, 7.1 calls per answer before and 13.1 after.
 
-**Why the loop grows (Verified on the data):** the training data never shows an answer after a failed call. In the data of each fold, none of the learned answers that follow a tool result (490, 397 and 553) follows an error, because the teachers' passed runs answer right after a call that worked. Only 4% to 7% of the library examples show a call right after an error, so recovery is rarely shown either. The trained Qwen3-4B learned this: on the library questions, after its first failed call it answers right after an error in 12% of the runs (43% before training), and 50 of 182 runs end at the step limit (12 before). The trained Qwen3-1.7B did not: it answers right after an error as often as before (64% and 60%); it fails because it sends the same call again (the next call differs in 26% of the runs, 34% before).
+**Why the loop grows (Verified on the data):** the training data never shows an answer after a failed call. In the data of each fold, none of the learned answers that follow a tool result (490, 397 and 553) follows an error, because the teachers' passed runs answer right after a call that worked. Only 4% to 7% of the library examples show a call right after an error, so recovery is rarely shown either. The trained Qwen3-4B learned this: on the library questions, after its first failed call it answers right after an error in 12% of the runs (38% before training), and 48 of 182 runs end at the step limit (16 before). The trained Qwen3-1.7B did not: it still answers right after an error in more than half of the runs (57%, 66% before); it fails because it sends the same call again (the next call differs in 31% of the runs, 28% before).
 
 **Recovery examples** (`a4a train-recovery`): the untrained student's own run is cut right after its first failed call, and Qwen3-32B goes on from there with the same harness (`run-model --start`). A continuation with the right answer shows a way out of the student's own mistake; the student's call stays in the history and is never learned.
 
@@ -720,15 +720,16 @@ From 147 failed runs of Qwen3-1.7B the teacher gets 52 right (35%), from 112 of 
 | Student | Questions | Untrained | Trained (`sft1`) | With recovery | Recovery against `sft1`: only before, only after, p |
 | --- | --- | --- | --- | --- | --- |
 | Qwen3-1.7B | Database (118) | 44% | 90% | 89% | 3, 2, 1 |
-| Qwen3-1.7B | Documentation (120) | 35% | 41% | 43% | 10, 10, 1 |
-| Qwen3-1.7B | Aimed (62) | 33% | 30% | 45% | 4, 13, 0.049 |
+| Qwen3-1.7B | Documentation (120) | 35% | 43% | 45% | 9, 11, 0.82 |
+| Qwen3-1.7B | Aimed (62) | 34% | 33% | 44% | 4, 10, 0.18 |
 | Qwen3-4B | Database (118) | 82% | 97% | 98% | 1, 2, 1 |
-| Qwen3-4B | Documentation (120) | 54% | 51% | 53% | 6, 9, 0.61 |
-| Qwen3-4B | Aimed (62) | 52% | 51% | 53% | 3, 5, 0.73 |
+| Qwen3-4B | Documentation (120) | 57% | 53% | 53% | 7, 7, 1 |
+| Qwen3-4B | Aimed (62) | 51% | 51% | 53% | 3, 4, 1 |
 
-- **Recovery examples undo the loop of the 4B:** after a failed call it answers right after an error in 39% of the runs again (12% without them, 43% untrained), it changes the call in 65% (50%, 63%), and 24 runs end at the step limit (50, 12). No answer: 16% on documentation questions (30%).
-- **They keep the database gain** (98% and 89%) **but do not teach a new library:** the library rows end where the untrained model was, except the 1.7B's aimed questions (45% against 30%, p = 0.049; one of six rows, so weak on its own).
-- So the questions teach how to work with a tool, and with recovery examples training does no harm on libraries; knowing a library the student has not seen does not come from 5 other libraries.
+- **Recovery examples undo the loop of the 4B:** after a failed call it answers right after an error in 39% of the runs again (12% without them, 38% untrained), it changes the call in 65% (53%, 62%), and 24 runs end at the step limit (48, 16). No answer: 16% on documentation questions (28%).
+- **They keep the database gain** (98% and 89%) **but do not clearly teach a new library:** the 4B's library rows end where the untrained model was. The 1.7B with them is 10 points above the untrained model on both sets (45% against 35%, p = 0.020; 44% against 34%, p = 0.21), but not significantly above plain training (p = 0.82 and 0.18).
+- So the questions teach how to work with a tool, and with recovery examples training does no harm on libraries; knowing a library the student has not seen hardly comes from 5 other libraries.
+- **These library runs were made twice.** In the first runs (20 November 2026) two scorings of one library shared a sandbox, and the one that finished first deleted it, so later calls of the other failed with an error the model could not fix. All runs of the untrained and trained students with the Python tool alone, and of the 1.7B with recovery examples, were made again on 18 December 2026; the numbers here are from the second runs. The largest change: the trained 1.7B on documentation questions, 41% before and 43% now, and the untrained 4B, 54% before and 57% now. `a4a run-model` now stops a run when a tool server ends.
 
 
 Reports: `out/training/sft1/compare-qwen3-1.7b-sft1-folds.md` (the first table), one per fold in `out/training/<name>/`, `out/training/sft2/compare-qwen3-1.7b-sft2.md`, `out/training/sft1/compare-qwen3-1.7b-sft1-norepeat.md`, `out/training/sft1/compare-qwen3-4b-sft1-folds.md`, `out/training/recovery-<tag>.md` and `out/training/rec17/` and `out/training/rec4/` (against the untrained model and against `sft1`); the data, the splits and the training logs are in `out/training/`. Limits: one training run per fold and model; the teachers' columns come from their benchmark runs on the same questions. A SQL question needs one short query in a language the model knows; a library question needs the right part of an API the model does not know.

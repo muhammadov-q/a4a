@@ -10,7 +10,8 @@ It is what generated tools have to beat: a model that can run Python needs no to
 Every call runs in a new interpreter (this same file with `--run`, the code on stdin) and in a new empty folder,
 so nothing is kept between calls and a call that hangs or crashes does not take the server down. The reply is what the code printed, then
 the `repr` of its last line if that line is an expression, like a notebook cell. An exception, or more than
-SECONDS, is a tool error.
+SECONDS, is a tool error. If the folder or the interpreter cannot be started at all, the sandbox is gone: the
+server ends, and `a4a run-model` stops the run instead of scoring answers given without a working tool.
 """
 
 import ast
@@ -21,6 +22,7 @@ import tempfile
 import traceback
 
 SECONDS = 10
+GONE = 3  # exit status when the sandbox was deleted under the server
 MAX_TEXT = 20_000
 DESCRIPTION = ("Run Python code in a new Python interpreter that has the library `{library}` installed. Returns what the code prints, "
                "and the value of its last line if that line is an expression. Every call starts from nothing: import what you need "
@@ -48,9 +50,14 @@ def run_cell(source: str) -> int:
 
 
 async def run_python(code: str) -> str:
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:  # inside $TMPDIR, the one folder the sandbox lets us write
+    try:
+        folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)  # inside $TMPDIR, the one folder the sandbox lets us write
         process = await asyncio.create_subprocess_exec(sys.executable, "-I", os.path.abspath(__file__), "--run", stdin=asyncio.subprocess.PIPE,
-                                                       stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, cwd=folder)
+                                                       stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, cwd=folder.name)
+    except OSError as error:  # the sandbox is gone, which no code of the model can cause: end, so that the run stops and the model is never shown this as a tool error
+        print(f"python_tool: cannot start an interpreter, the sandbox is gone ({error})", file=sys.stderr, flush=True)
+        os._exit(GONE)
+    with folder:
         try:
             printed, problem = await asyncio.wait_for(process.communicate(code.encode()), SECONDS)
         except TimeoutError:

@@ -24,10 +24,10 @@ Means over the runs.
 
 | Package | Condition | Questions with a tool call | Right among those | Tool calls | Calls that gave an error | Calls written as text, and run |
 | --- | --- | --- | --- | --- | --- | --- |
-| `dateutil` | one python tool | 14.0 of 14 | 7.3 | 199.3 | 190.0 | 0.0 |
+| `dateutil` | one python tool | 14.0 of 14 | 7.3 | 172.0 | 162.0 | 0.0 |
 | `dateutil` | python tool + reference (elements used) | 14.0 of 14 | 6.3 | 280.3 | 273.3 | 0.0 |
 | `dateutil` | python tool + reference (search) | 14.0 of 14 | 3.3 | 378.7 | 375.0 | 0.0 |
-| `werkzeug` | one python tool | 13.0 of 13 | 5.0 | 260.0 | 253.0 | 0.0 |
+| `werkzeug` | one python tool | 13.0 of 13 | 5.0 | 247.3 | 240.0 | 0.0 |
 | `werkzeug` | python tool + reference (elements used) | 13.0 of 13 | 7.3 | 157.0 | 147.7 | 0.0 |
 | `werkzeug` | python tool + reference (search) | 13.0 of 13 | 7.0 | 148.3 | 138.7 | 0.0 |
 

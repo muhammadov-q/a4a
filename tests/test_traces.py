@@ -2,11 +2,18 @@
 
 import asyncio
 import json
+import os
+import shutil
+import sys
 from argparse import Namespace
 from types import SimpleNamespace
 
+import pytest
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
 from openai.types.chat import ChatCompletion
 
+from a4a.corpus import python_tool
 from a4a.evaluation import run_model
 from a4a.traces.analyze import Change, analyze, exact_repeats, flows, measure, merge_change, occurrences, prompts, repeated_arguments, sequences
 from a4a.traces.format import SCHEMA, read_traces, tool_list_id, trace_from_calls, write_traces
@@ -336,6 +343,28 @@ def test_a_sentence_gets_one_reminder_and_a_huge_output_is_cut():
     result = asyncio.run(run_model.solve(EXERCISE, plain, once, None, []))
     assert not result["passed"] and not result["reminded"] and len(once.requests) == 1
 
+
+
+def test_a_run_stops_when_the_python_tool_loses_its_sandbox(tmp_path):
+    """In the runs of 2026-11-20 another process deleted the sandbox, and the model was shown `[Errno 2] No such file or directory` for every later call."""
+    box = tmp_path / "box"
+    box.mkdir()
+    args = Namespace(mode="tools", model="m", thinking=False, tag=None, tool_choice="auto", max_steps=4)
+    call = completion(calls=[("run_python", {"code": "1 + 1"})])
+
+    async def run(delete: bool):
+        server = StdioServerParameters(command=sys.executable, args=[python_tool.__file__, "--library", "json"], env={**os.environ, "TMPDIR": str(box)})
+        async with stdio_client(server) as (read, write), ClientSession(read, write) as session:
+            await session.initialize()
+            first = await run_model.solve(EXERCISE, args, Endpoint([call, completion("2")]), session, await run_model.list_tools(session))
+            assert first["trace"][0]["output"] == '"2"' and first["tool_errors"] == 0
+            if delete:
+                shutil.rmtree(box)
+            return await run_model.solve(EXERCISE, args, Endpoint([call, completion("2")]), session, await run_model.list_tools(session))
+
+    assert asyncio.run(run(delete=False))["tool_errors"] == 0
+    with pytest.RaisesGroup(pytest.RaisesExc(run_model.ToolServerLost, match="the tool server ended during the run"), flatten_subgroups=True):
+        asyncio.run(run(delete=True))
 
 def test_a_tool_call_written_as_text_is_run_when_asked_and_text_results_can_be_shown_plain():
     offered = [tool("add")]

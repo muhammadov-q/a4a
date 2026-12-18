@@ -51,7 +51,7 @@
     "python": [
      11,
      11,
-     10
+     11
     ],
     "python-ref": [
      13,
@@ -74,17 +74,17 @@
      "right_when_called": [
       11,
       11,
-      10
+      11
      ],
      "tool_calls": [
-      208,
-      254,
-      208
+      229,
+      227,
+      227
      ],
      "tool_errors": [
-      140,
-      164,
-      142
+      101,
+      99,
+      99
      ],
      "repaired_calls": [
       0,
@@ -177,7 +177,7 @@
     ],
     "tools": [],
     "python": [
-     5,
+     6,
      6,
      7
     ],
@@ -200,22 +200,22 @@
       20
      ],
      "right_when_called": [
-      5,
+      6,
       6,
       7
      ],
      "tool_calls": [
-      133,
-      138,
-      126
+      183,
+      178,
+      180
      ],
      "tool_errors": [
-      124,
-      130,
-      117
+      175,
+      170,
+      172
      ],
      "repaired_calls": [
-      0,
+      1,
       0,
       0
      ],
@@ -335,9 +335,9 @@
     ],
     "tools": [],
     "python": [
-     11,
+     13,
      12,
-     11
+     12
     ],
     "python-ref": [
      20,
@@ -358,19 +358,19 @@
       28
      ],
      "right_when_called": [
-      11,
+      13,
       12,
-      11
+      12
      ],
      "tool_calls": [
-      383,
-      374,
-      399
+      298,
+      338,
+      298
      ],
      "tool_errors": [
-      378,
-      369,
-      395
+      291,
+      334,
+      292
      ],
      "repaired_calls": [
       0,
@@ -484,7 +484,7 @@
    "answer": "another value",
    "questions": 37,
    "none": 11,
-   "python": 10,
+   "python": 13,
    "python-ref": 19,
    "python-search": 19
   }
@@ -493,9 +493,9 @@
   {
    "a": "none",
    "b": "python",
-   "only_a": 9,
-   "only_b": 7,
-   "p": 0.8
+   "only_a": 7,
+   "only_b": 8,
+   "p": 1.0
   },
   {
    "a": "none",
@@ -515,15 +515,15 @@
    "a": "python",
    "b": "python-ref",
    "only_a": 2,
-   "only_b": 15,
-   "p": 0.0023
+   "only_b": 12,
+   "p": 0.013
   },
   {
    "a": "python",
    "b": "python-search",
-   "only_a": 3,
-   "only_b": 15,
-   "p": 0.0075
+   "only_a": 4,
+   "only_b": 13,
+   "p": 0.049
   },
   {
    "a": "python-ref",

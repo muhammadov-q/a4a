@@ -107,18 +107,18 @@
       5
      ],
      "tool_calls": [
-      99,
-      92,
-      92
+      128,
+      123,
+      122
      ],
      "tool_errors": [
-      95,
-      88,
-      88
+      125,
+      120,
+      119
      ],
      "repaired_calls": [
-      1,
       0,
+      1,
       1
      ],
      "ended_with_a_call_as_text": [
@@ -237,9 +237,9 @@
     ],
     "tools": [],
     "python": [
+     10,
      9,
-     9,
-     9
+     10
     ],
     "python-ref": [
      14,
@@ -260,24 +260,24 @@
       16
      ],
      "right_when_called": [
+      10,
       9,
-      9,
-      9
+      10
      ],
      "tool_calls": [
-      289,
-      289,
-      289
+      245,
+      222,
+      238
      ],
      "tool_errors": [
-      280,
-      280,
-      280
+      235,
+      213,
+      228
      ],
      "repaired_calls": [
-      13,
-      14,
-      14
+      0,
+      0,
+      0
      ],
      "ended_with_a_call_as_text": [
       0,
@@ -363,7 +363,7 @@
    "answer": "true or false",
    "questions": 12,
    "none": 6,
-   "python": 7,
+   "python": 6,
    "python-ref": 8,
    "python-search": 10
   },
@@ -371,7 +371,7 @@
    "answer": "another value",
    "questions": 14,
    "none": 7,
-   "python": 7,
+   "python": 9,
    "python-ref": 11,
    "python-search": 13
   }
@@ -380,9 +380,9 @@
   {
    "a": "none",
    "b": "python",
-   "only_a": 4,
+   "only_a": 3,
    "only_b": 5,
-   "p": 1.0
+   "p": 0.73
   },
   {
    "a": "none",
@@ -402,15 +402,15 @@
    "a": "python",
    "b": "python-ref",
    "only_a": 3,
-   "only_b": 8,
-   "p": 0.23
+   "only_b": 7,
+   "p": 0.34
   },
   {
    "a": "python",
    "b": "python-search",
    "only_a": 1,
-   "only_b": 10,
-   "p": 0.012
+   "only_b": 9,
+   "p": 0.021
   },
   {
    "a": "python-ref",

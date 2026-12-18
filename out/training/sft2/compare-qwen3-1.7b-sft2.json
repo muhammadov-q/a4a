@@ -144,12 +144,12 @@
    "right": {
     "base": [
      8,
-     7,
+     9,
      7
     ],
     "trained": [
      10,
-     10,
+     11,
      10
     ]
    },
@@ -159,21 +159,21 @@
    "habits": {
     "base": {
      "answers": 81,
-     "called_the_tool": 0.975,
-     "call_as_text": 0.383,
-     "reminded": 0.481,
-     "no_answer": 0.235,
-     "same_call_3_times": 0.593,
-     "tool_calls_per_answer": 12.25
+     "called_the_tool": 0.951,
+     "call_as_text": 0.235,
+     "reminded": 0.444,
+     "no_answer": 0.148,
+     "same_call_3_times": 0.568,
+     "tool_calls_per_answer": 8.93
     },
     "trained": {
      "answers": 81,
-     "called_the_tool": 0.802,
-     "call_as_text": 0.025,
-     "reminded": 0.198,
+     "called_the_tool": 0.815,
+     "call_as_text": 0.012,
+     "reminded": 0.185,
      "no_answer": 0.407,
      "same_call_3_times": 0.37,
-     "tool_calls_per_answer": 15.51
+     "tool_calls_per_answer": 15.63
     }
    }
   },
@@ -232,36 +232,36 @@
    "right": {
     "base": [
      11,
-     12,
-     12
+     11,
+     11
     ],
     "trained": [
-     11,
-     13,
-     12
+     12,
+     10,
+     11
     ]
    },
-   "only_base": 5,
+   "only_base": 4,
    "only_trained": 5,
    "p": 1.0,
    "habits": {
     "base": {
      "answers": 81,
      "called_the_tool": 1.0,
-     "call_as_text": 0.247,
+     "call_as_text": 0.173,
      "reminded": 0.383,
-     "no_answer": 0.123,
-     "same_call_3_times": 0.457,
-     "tool_calls_per_answer": 8.21
+     "no_answer": 0.111,
+     "same_call_3_times": 0.407,
+     "tool_calls_per_answer": 7.12
     },
     "trained": {
      "answers": 81,
      "called_the_tool": 1.0,
-     "call_as_text": 0.099,
-     "reminded": 0.025,
-     "no_answer": 0.407,
-     "same_call_3_times": 0.407,
-     "tool_calls_per_answer": 17.32
+     "call_as_text": 0.21,
+     "reminded": 0.012,
+     "no_answer": 0.494,
+     "same_call_3_times": 0.506,
+     "tool_calls_per_answer": 20.88
     }
    }
   }
