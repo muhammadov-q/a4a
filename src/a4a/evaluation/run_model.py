@@ -38,6 +38,9 @@ far (for example another model's run up to a failed call). Only these exercises 
 from the last message. The first message must be the instruction this run would give, so that a continuation
 is made under the same instruction as a fresh run. `a4a train-recovery` uses it.
 
+If the tool server ends during a run (the Python tool does so when its sandbox is gone), the run stops with an
+error and nothing is saved: answers given without a working tool must not be scored.
+
 --reference FILE adds text under a question: each line is {"id": <exercise id>, "reference": <text>}; an exercise
 without a line, or with no text, is asked as it is. `a4a corpus-benchmark` uses it to give an API reference. The
 file name does not change, so give such runs their own --tag.
