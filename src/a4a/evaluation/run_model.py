@@ -47,14 +47,17 @@ import argparse
 import asyncio
 import json
 import re
+import sys
 import time
 from collections import defaultdict
 from contextlib import AsyncExitStack
 from pathlib import Path
 from types import SimpleNamespace
 
-from mcp import ClientSession, StdioServerParameters
+import anyio
+from mcp import ClientSession, McpError, StdioServerParameters
 from mcp.client.stdio import stdio_client
+from mcp.types import CONNECTION_CLOSED
 from openai import AsyncOpenAI
 
 from a4a.evaluation.exercise_check import check
@@ -172,6 +175,14 @@ def parse_answer(text: str):
     return text if text and "\n" not in text and len(text) < 200 else None
 
 
+class ToolServerLost(RuntimeError):
+    """The tool server is gone. Its error must not reach the model as a tool error: the run would be scored without a working tool."""
+
+
+def server_lost(error: Exception) -> bool:
+    return isinstance(error, (anyio.ClosedResourceError, anyio.BrokenResourceError)) or (isinstance(error, McpError) and error.error.code == CONNECTION_CLOSED)
+
+
 async def solve(ex: dict, args, client: AsyncOpenAI, session: ClientSession | None, tools: list) -> dict:
     forced = args.mode == "tools" and args.tool_choice != "auto"
     always = args.mode == "tools" and args.tool_choice == "always"
@@ -253,6 +264,8 @@ async def solve(ex: dict, args, client: AsyncOpenAI, session: ClientSession | No
                     content = result.content[0].text if result.isError else value if plain_text and isinstance(value, str) else json.dumps(value)
                     errors += result.isError
                 except Exception as e:  # noqa: BLE001  (bad JSON arguments or an unknown tool count as a tool error)
+                    if server_lost(e):
+                        raise ToolServerLost(f"the tool server ended during the run ({e}); nothing is saved") from e
                     content, errors = f"Error: {e}", errors + 1
             if len(content) > limit:  # one huge output must not fill the model's context
                 content = content[:limit] + f"\n[output cut: {len(content):,} characters in all]"
@@ -287,6 +300,8 @@ async def run(exercises: list[dict], args) -> list[dict]:
             async with limit:
                 try:
                     return await solve(ex, args, client, session, tools)
+                except ToolServerLost:
+                    raise
                 except Exception as e:  # noqa: BLE001  (record endpoint failures instead of stopping the run)
                     return {"id": ex["id"], "kind": ex["kind"], "horizon": ex["horizon"], "mode": args.mode,
                             "model": args.model, "passed": False, "finish": f"error: {e!r}"[:300]}
@@ -334,7 +349,10 @@ def main() -> None:
     shown_tasks = set(getattr(load_examples, "task_ids", [])) if args.examples else set()  # never test a task that is shown as an example
     exercises = [ex for ex in map(json.loads, open(args.exercises)) if args.horizon in (None, ex["horizon"]) and ex["id"] not in shown_tasks
                  and (not args.start or ex["id"] in args.start_messages)][: args.limit]
-    results = asyncio.run(run(exercises, args))
+    try:
+        results = asyncio.run(run(exercises, args))
+    except* ToolServerLost as lost:  # the client's task group wraps it
+        sys.exit(str(lost.exceptions[0]))
     forced = f"force-{args.tool_choice}" if args.tool_choice != "auto" else None
     shown = f"examples{args.n_examples}" if args.examples else None
     suffix = "".join(f"-{part}" for part in (args.tag, args.horizon, "thinking" if args.thinking else None, forced, shown, "norepeat" if args.no_repeat else None) if part)
