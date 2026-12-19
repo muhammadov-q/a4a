@@ -8,9 +8,11 @@ import sys
 from argparse import Namespace
 from types import SimpleNamespace
 
+import httpx
 import pytest
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
+from openai import APIConnectionError
 from openai.types.chat import ChatCompletion
 
 from a4a.corpus import python_tool
@@ -365,6 +367,25 @@ def test_a_run_stops_when_the_python_tool_loses_its_sandbox(tmp_path):
     assert asyncio.run(run(delete=False))["tool_errors"] == 0
     with pytest.RaisesGroup(pytest.RaisesExc(run_model.ToolServerLost, match="the tool server ended during the run"), flatten_subgroups=True):
         asyncio.run(run(delete=True))
+
+def test_a_run_stops_when_the_model_server_cannot_be_reached(monkeypatch):
+    """In runs of 2026-12-19 the connection to the model server dropped, and 487 questions were saved as failed with `APIConnectionError`."""
+    args = Namespace(mode="none", model="m", thinking=False, tag=None, tool_choice="auto", max_steps=4, base_url=None, concurrency=1)
+
+    class Failing:
+        def __init__(self, error):
+            self.chat = SimpleNamespace(completions=SimpleNamespace(create=self.create))
+            self.error = error
+
+        async def create(self, **kwargs):
+            raise self.error
+
+    monkeypatch.setattr(run_model, "AsyncOpenAI", lambda base_url: Failing(ValueError("the request is too long")))
+    assert asyncio.run(run_model.run([EXERCISE], args))[0]["finish"].startswith("error: ValueError")
+    monkeypatch.setattr(run_model, "AsyncOpenAI", lambda base_url: Failing(APIConnectionError(request=httpx.Request("POST", "http://localhost"))))
+    with pytest.raises(run_model.ModelServerLost, match="the model server could not be reached"):
+        asyncio.run(run_model.run([EXERCISE], args))
+
 
 def test_a_tool_call_written_as_text_is_run_when_asked_and_text_results_can_be_shown_plain():
     offered = [tool("add")]
