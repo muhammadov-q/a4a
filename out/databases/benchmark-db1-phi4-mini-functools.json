@@ -1,0 +1,193 @@
+{
+ "model": "phi4-mini-functools",
+ "tag": "db1",
+ "min_tasks": 5,
+ "repositories": [
+  {
+   "package": "chinook",
+   "repo": "https://github.com/lerocha/chinook-database",
+   "questions": 40,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [
+     1,
+     1,
+     1
+    ],
+    "sql": [
+     5,
+     5,
+     5
+    ]
+   },
+   "use": {
+    "sql": {
+     "called_a_tool": [
+      21,
+      21,
+      22
+     ],
+     "right_when_called": [
+      5,
+      5,
+      5
+     ],
+     "tool_calls": [
+      22,
+      26,
+      26
+     ],
+     "tool_errors": [
+      9,
+      11,
+      11
+     ],
+     "repaired_calls": [
+      0,
+      0,
+      0
+     ],
+     "ended_with_a_call_as_text": [
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "package": "northwind",
+   "repo": "https://github.com/jpwhite3/northwind-SQLite3",
+   "questions": 39,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [
+     1,
+     1,
+     1
+    ],
+    "sql": [
+     5,
+     5,
+     6
+    ]
+   },
+   "use": {
+    "sql": {
+     "called_a_tool": [
+      25,
+      27,
+      25
+     ],
+     "right_when_called": [
+      5,
+      5,
+      6
+     ],
+     "tool_calls": [
+      26,
+      28,
+      26
+     ],
+     "tool_errors": [
+      6,
+      8,
+      6
+     ],
+     "repaired_calls": [
+      0,
+      0,
+      0
+     ],
+     "ended_with_a_call_as_text": [
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "package": "sakila",
+   "repo": "https://github.com/jOOQ/sakila",
+   "questions": 39,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [
+     2,
+     2,
+     2
+    ],
+    "sql": [
+     7,
+     6,
+     6
+    ]
+   },
+   "use": {
+    "sql": {
+     "called_a_tool": [
+      18,
+      17,
+      18
+     ],
+     "right_when_called": [
+      7,
+      6,
+      6
+     ],
+     "tool_calls": [
+      19,
+      19,
+      18
+     ],
+     "tool_errors": [
+      1,
+      0,
+      0
+     ],
+     "repaired_calls": [
+      0,
+      0,
+      0
+     ],
+     "ended_with_a_call_as_text": [
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  }
+ ],
+ "conditions": [
+  "none",
+  "sql"
+ ],
+ "by_answer": [
+  {
+   "answer": "true or false",
+   "questions": 0,
+   "none": 0,
+   "sql": 0
+  },
+  {
+   "answer": "another value",
+   "questions": 118,
+   "none": 4,
+   "sql": 17
+  }
+ ],
+ "pairs": [
+  {
+   "a": "none",
+   "b": "sql",
+   "only_a": 3,
+   "only_b": 16,
+   "p": 0.0044
+  }
+ ]
+}

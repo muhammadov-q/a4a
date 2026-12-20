@@ -3,6 +3,7 @@
 # Free gratis account, one RTX 4090; a 1.7B model with 1,000 short examples takes minutes.
 #   cd ~/a4a && sbatch --export=ALL,DATA=/storage/scratch/users/$USER/a4a/data/sft1/train.jsonl,OUT=/storage/scratch/users/$USER/a4a/adapters/qwen3-1.7b-sft1 train_sft.sbatch
 #   another model or other settings: add MODEL=Qwen/Qwen3-4B or EXTRA="--epochs 3 --rank 32" to --export
+#   Phi-4-mini: MODEL=microsoft/Phi-4-mini-instruct,EXTRA="--chat-template $HOME/a4a/phi4_mini_tools.jinja"
 #SBATCH --job-name=a4a-train
 #SBATCH --account=gratis
 #SBATCH --qos=job_gratis

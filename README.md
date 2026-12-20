@@ -732,6 +732,30 @@ From 147 failed runs of Qwen3-1.7B the teacher gets 52 right (35%), from 112 of 
 - **These library runs were made twice.** In the first runs (20 November 2026) two scorings of one library shared a sandbox, and the one that finished first deleted it, so later calls of the other failed with an error the model could not fix. All runs of the untrained and trained students with the Python tool alone, and of the 1.7B with recovery examples, were made again on 18 December 2026; the numbers here are from the second runs. The largest change: the trained 1.7B on documentation questions, 41% before and 43% now, and the untrained 4B, 54% before and 57% now. `a4a run-model` now stops a run when a tool server ends.
 
 
+**A student of another model family, Phi-4-mini** (Microsoft, 3.8B parameters), on the same three folds with the same data and settings (one adapter per fold, 4 to 6 minutes each). The model's own chat template leaves out the tool list and the tool calls, so training and serving use a template in the format of its model card and a parser of ours (`cluster/README.md`, "A student of another model family"). The untrained model is scored in two formats, because in the format of its model card it never calls the tool: the second is the template vLLM ships for this model (`functools[...]`).
+
+```sh
+uv run a4a train-compare --name sft1 sft1-f2 sft1-f3 --base phi4-mini --trained phi4-mini-sft1 phi4-mini-sft1-f2 phi4-mini-sft1-f3
+uv run a4a train-compare --name sft1 sft1-f2 sft1-f3 --base phi4-mini-functools phi4-mini-functools phi4-mini-functools \
+    --trained phi4-mini-sft1 phi4-mini-sft1-f2 phi4-mini-sft1-f3   # the untrained model in vLLM's format
+```
+
+| Questions | Condition | Questions | Untrained, model-card format | Untrained, vLLM's format | After training | p against the first | p against the second |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Database | SQL tool | 118 | 3 (3%) | 16.7 (14%) | 103 (87%) | 8e-29 | 2.6e-26 |
+| Documentation | Python tool | 120 | 56.7 (47%) | 41 (34%) | 47.3 (39%) | 0.16 | 0.31 |
+| Aimed | Python tool | 62 | 24 (39%) | 13 (21%) | 23.3 (38%) | 0.83 | 0.15 |
+| Documentation | Python tool + reference (search) | 120 | 56.3 (47%) | 42.7 (36%) | 66 (55%) | 0.13 | 0.0046 |
+| Aimed | Python tool + reference (search) | 62 | 17 (27%) | 14.3 (23%) | 32 (52%) | 0.036 | 0.0023 |
+| Documentation | no tool | 120 | 44.7 (37%) | not run | 50 (42%) | 0.32 | |
+
+- **The untrained model does not use the tool.** In the format of its model card it made no tool call in 1,992 runs with a tool: it writes the code as text and guesses the result (in 56 answers, 2.8%, it writes a call as a JSON list in a code block, which the harness does not read). In vLLM's format it calls a tool in 39% of the documentation answers and 55% of the database answers, and 130 of its 647 calls name a tool that does not exist (`packaging.version.parse`, `is_normalized_name`).
+- **After training it calls the tool** in 83% to 100% of the answers, in the right format, and **on databases it has not seen it goes from 3% (14% in vLLM's format) to 87%**, in every fold (chinook 88%, sakila 97%, northwind 77%).
+- **On libraries it has not seen there is no gain with the Python tool alone,** as for the Qwen3 students, and the loop is the same: 116 of 360 documentation answers (32%) end at the step limit with one failing call sent again and again (the trained Qwen3-4B: 28% without an answer). Those runs hold 4,640 of the 4,985 calls. The untrained model in the format of its model card scores higher here (47%) without running anything, because it guesses and a guess is an answer.
+- **With a reference under the question the trained model is ahead** (55% against 47% and 36% on documentation questions, 52% against 27% and 23% on aimed questions), though no row is below the level of 0.001.
+
+Reports: `out/training/sft1/compare-phi4-mini-sft1-folds.md` and `out/training/sft1/compare-phi4-mini-sft1-folds-against-phi4-mini-functools.md`; training logs `out/training/<fold>/train_log-phi4-mini-<fold>.json`. Limits: one training run per fold; the untrained model's score depends on the format it is asked in, so both are shown; each test source is scored with the model of its fold.
+
 Reports: `out/training/sft1/compare-qwen3-1.7b-sft1-folds.md` (the first table), one per fold in `out/training/<name>/`, `out/training/sft2/compare-qwen3-1.7b-sft2.md`, `out/training/sft1/compare-qwen3-1.7b-sft1-norepeat.md`, `out/training/sft1/compare-qwen3-4b-sft1-folds.md`, `out/training/recovery-<tag>.md` and `out/training/rec17/` and `out/training/rec4/` (against the untrained model and against `sft1`); the data, the splits and the training logs are in `out/training/`. Limits: one training run per fold and model; the teachers' columns come from their benchmark runs on the same questions. A SQL question needs one short query in a language the model knows; a library question needs the right part of an API the model does not know.
 
 ### How many questions per table does the student need?
@@ -1177,4 +1201,4 @@ Supervised by Roman Macháček. Compute: UBELIX, the HPC cluster of the Universi
 
 ## License
 
-The code and its documentation are under the MIT license ([LICENSE](LICENSE)). The data in `out/` is under CC BY 4.0 ([LICENSE-DATA.md](LICENSE-DATA.md)), with two exceptions given there: files made from Spider and BIRD stay under CC BY-SA 4.0, and text taken from the sources keeps the license of its source.
+The code and its documentation are under the MIT license ([LICENSE](LICENSE)). The data in `out/` is under CC BY 4.0 ([LICENSE-DATA.md](LICENSE-DATA.md)), with two exceptions given there: files made from Spider and BIRD stay under CC BY-SA 4.0, and text taken from the sources keeps the license of its source. One file is not ours: `cluster/phi4_mini_functools.jinja` is a chat template of the vLLM project under the Apache License 2.0 (`cluster/LICENSE-APACHE-2.0.txt`); only the comment at its top was added.
