@@ -32,6 +32,7 @@ Author: Kobiljon Muhammadov. Supervisor: Roman Macháček.
 - [Many repositories: the candidate list](#many-repositories-the-candidate-list)
 - [Databases as a source](#databases-as-a-source)
 - [Memory or skill?](#memory-or-skill)
+- [A second model family: Mistral](#a-second-model-family-mistral)
 - [Training a small model on the verified tasks](#training-a-small-model-on-the-verified-tasks)
 - [Public benchmarks: does training help or hurt elsewhere?](#public-benchmarks-does-training-help-or-hurt-elsewhere)
 - [Usability: can a small model call the tools](#usability-can-a-small-model-call-the-tools)
@@ -562,7 +563,7 @@ Sign tests on the first run of each of the 182 questions (both sets together; qu
 - **Training makes the reference usable.** The untrained 1.7B gains nothing significant from either reference (p = 0.42 and 0.73); trained, it goes from 32% to 60% with the search reference. The untrained 4B gains from it too (57% / 51% to 68% / 68%), and training adds about 10 points on top.
 - **The search reference is weaker than the best case**, by up to 16 points, because it finds only about half of the names the answers use. The 8B gains nothing from it on the documentation questions (58% both).
 
-Limits. 7 libraries, 182 questions, one model family. The best-case reference is the text the questions were checked with, so it is an upper bound and not a fair condition. Temperature is 0, so the 3 runs of a model differ only a little.
+Limits. 7 libraries, 182 questions, one model family (two models of a second one: [A second model family](#a-second-model-family-mistral)). The best-case reference is the text the questions were checked with, so it is an upper bound and not a fair condition. Temperature is 0, so the 3 runs of a model differ only a little.
 
 ## Databases as a source
 
@@ -637,7 +638,7 @@ uv run a4a memory-check --area databases --tasks tasks-v1 --original db1 --varia
 | Aimed | One Python tool | 28 | 19, 16, 1 | 18, 19, 1 |
 
 - **On the databases, the right answers without a tool were memory.** For Qwen3-32B, the 30 questions it got right before are exactly the 30 where it now gives the old answer, and it gets 1 of the changed questions right. Row counts were the most remembered (17 of 24 right before, 0 after). The smaller model remembers far less (6 old answers).
-- **With the SQL tool there is no memory left.** Neither model ever gives the old answer; it queries the changed database.
+- **With the SQL tool there is no memory left.** Neither model ever gives the old answer; it queries the changed database. (Two models of another family do so in 1 and 4 of 82 questions: see [A second model family](#a-second-model-family-mistral).)
 - **The aimed questions are a control.** They were written by a model for this project and are on no web page, so their answers cannot be remembered. Old answers there (2 and 4 of 28) come from chance or from a model ignoring the changed input. On the documentation questions the models give the old answer as rarely or more rarely (3 and 1 of 41), and the scores do not drop significantly. What a model knows about a library it uses to work an answer out, not to recall the documented value.
 - **The questions whose answer did not change behave.** The same question twice gives nearly the same score (databases without a tool: 32% and 32% for the 32B model, 12% and 12% for the 8B model).
 
@@ -660,6 +661,89 @@ It also lists the questions whose code names something that reads the machine (t
 
 - **Documentation questions: none depends on the machine.** All 165 give the same answer. Three name the clock (`datetime.now(tzutc()).tzname()`, the daylight saving time of a fixed offset), but their answers do not depend on it.
 - **Aimed questions: 4 of 66 depend on it.** Two change their answer with the time zone (`tzlocal()`: the offset in June goes from 2 to -7 hours). One reads the time zone file `/etc/localtime` by its path, which the `TZ` variable does not change. One lists the platform tags of the machine (`packaging.tags.platform_tags()`, `macosx_27_0_arm64` first). All four are in the benchmark set; every model ran on the same machine, so their kept answers held for every run.
+
+## A second model family: Mistral
+
+Every model above is a Qwen3 model. To see whether the results on tools and memory belong to that family, two Mistral models answered the same questions under the same conditions, with no training: **Ministral 3 8B Instruct** (2512) next to Qwen3-8B, and **Mistral Small 3.2** (24B, 2506) next to Qwen3-32B. Both are served with vLLM, Mistral's own tokenizer and tool-call format (`cluster/serve_mistral.sbatch`), with the same context length as their Qwen3 partner (16,384 and 32,768 tokens).
+
+```sh
+# the same for --model mistral-small-24b
+L="dateutil more_itertools networkx jinja2 werkzeug packaging rsa"; X="--model ministral3-8b --base-url <address> --no-template-options"
+uv run a4a corpus-benchmark --tag bench2 --conditions none tools python python-search python-ref --runs 3 --only $L $X
+uv run a4a corpus-benchmark --tag aimed1 --tasks tasks-aimed --min-tasks 1 --conditions none --runs 1 --only $L $X
+uv run a4a corpus-benchmark --tag aimed1 --tasks tasks-aimed --min-tasks 1 --conditions python python-search python-ref --runs 3 --only $L $X
+uv run a4a db-benchmark --tag db1 $X
+# the changed copies, then the memory check
+uv run a4a db-benchmark --tag db1v1 --tasks tasks-v1 --variant 1 $X
+uv run a4a corpus-benchmark --tag bench2v1 --tasks tasks-v1 --min-tasks 1 --conditions none python --runs 1 --only $L $X
+uv run a4a corpus-benchmark --tag aimed1v1 --tasks tasks-aimed-v1 --min-tasks 1 --conditions none python --runs 1 --only $L $X
+uv run a4a memory-check --area databases --tasks tasks-v1 --original db1 --variant db1v1 --model ministral3-8b --conditions none sql
+```
+
+`--no-template-options` is needed because vLLM with Mistral's tokenizer refuses a request that carries the thinking switch, which the harness otherwise sends with every request. The generated tool sets are the ones of `--tag bench2`, so all four models get the same tools.
+
+Read on 20 and 21 December 2026. Right answers in %, the mean of 3 runs (one run for the aimed questions without tools and for the databases):
+
+| Questions | Condition | Qwen3-8B | Ministral 3 8B | Qwen3-32B | Mistral Small 24B |
+| --- | --- | --- | --- | --- | --- |
+| Documentation (120) | no tools | 45 | 52 | 58 | 60 |
+| | generated tools | 36 | 49 | 53 | 52 |
+| | one Python tool | 58 | 76 | 68 | 68 |
+| | + search reference | 58 | 79 | 85 | 84 |
+| | + reference of the elements used | 74 | 86 | 89 | 88 |
+| Documentation, answer not true or false (76) | no tools | 36 | 43 | 49 | 51 |
+| | generated tools | 34 | 42 | 46 | 43 |
+| | one Python tool | 67 | 69 | 72 | 70 |
+| | + search reference | 61 | 71 | 81 | 80 |
+| | + reference of the elements used | 77 | 82 | 88 | 84 |
+| Documentation, answer true or false (44) | no tools | 61 | 68 | 75 | 75 |
+| | one Python tool | 43 | 87 | 59 | 64 |
+| Aimed (62) | no tools | 40 | 47 | 52 | 44 |
+| | one Python tool | 57 | 66 | 65 | 65 |
+| | + search reference | 71 | 81 | 78 | 80 |
+| | + reference of the elements used | 81 | 90 | 85 | 81 |
+| Database (118) | no tool | 9 | 8 | 35 | 27 |
+| | one SQL tool | 89 | 79 | 93 | 95 |
+
+Sign tests on the first run of the 120 documentation questions (questions only the first condition gets right against those only the second gets right; in brackets the same on the 76 questions whose answer is not true or false):
+
+| Comparison | Ministral 3 8B | p | Mistral Small 24B | p |
+| --- | --- | --- | --- | --- |
+| no tools against generated tools | 28 and 23 (14 and 13) | 0.58 (1) | 18 and 12 (13 and 8) | 0.36 (0.38) |
+| no tools against the Python tool | 7 and 34 (3 and 22) | 2.5e-05 (0.00016) | 14 and 24 (4 and 19) | 0.14 (0.0026) |
+| generated tools against the Python tool | 8 and 40 (7 and 27) | 3.3e-06 (0.00082) | 8 and 24 (2 and 22) | 0.007 (3.6e-05) |
+| Python tool against + search reference | 11 and 15 (9 and 10) | 0.56 (1) | 6 and 27 (5 and 14) | 0.00032 (0.064) |
+| Python tool against + reference of the elements used | 6 and 18 (3 and 13) | 0.023 (0.021) | 4 and 29 (3 and 14) | 1.1e-05 (0.013) |
+
+What repeats in the second family:
+
+- **Generated tools do not help.** Neither Mistral model gains from them (p = 0.58 and 0.36), as neither Qwen3 model did.
+- **One Python tool helps, and it beats the generated tools** for both models (p = 3.3e-06 and 0.007). Without the true-or-false questions the gain over no tools is clear for both (p = 0.00016 and 0.0026).
+- **Generated tools cost the most tokens.** Per documentation question in the first run: Ministral 3 8B 58,812 tokens with generated tools against 10,714 with the Python tool, Mistral Small 12,319 against 5,582 (Qwen3-8B 28,528 against 10,843, Qwen3-32B 9,607 against 990).
+- **The search reference helps the larger model and not the smaller one.** Mistral Small goes from 68% to 84% (p = 0.00032), as Qwen3-32B went from 68% to 85%. Ministral 3 8B goes from 76% to 79% (p = 0.56), as Qwen3-8B stayed at 58%. On the aimed questions the same holds: p = 0.0026 for Mistral Small, 0.096 for Ministral.
+- **The SQL tool lifts the database questions** from 8% to 79% and from 27% to 95% (84 and 81 questions right only with the tool, 0 and 1 only without).
+- **The larger model recalls the sample databases.** Memory check, questions whose answer changed (right before, right after, old answer given):
+
+  | Questions | Condition | Changed answers | Ministral 3 8B | Mistral Small 24B |
+  | --- | --- | --- | --- | --- |
+  | Database | No tool | 82 | 4, 1, **4** | 21, 1, **21** (p = 1.1e-05) |
+  | Database | One SQL tool | 82 | 62, 62, 1 | 78, 72, **4** (p = 0.07) |
+  | Documentation | No tools | 41 | 22, 16, 6 | 20, 18, 3 |
+  | Documentation | One Python tool | 41 | 26, 30, 0 | 26, 25, 0 |
+  | Aimed | No tools | 28 | 15, 9, 5 | 12, 11, 2 |
+  | Aimed | One Python tool | 28 | 21, 18, 2 | 17, 15, 1 |
+
+  For Mistral Small, the 21 database questions it got right without a tool are exactly the 21 where it gives the old answer on the changed copy, as with the 30 of Qwen3-32B.
+
+What differs:
+
+- **Memory can win over the tool's result.** With the SQL tool the Qwen3 models never gave an old answer. Mistral Small gave 4 and Ministral 1. In all 5 the model sent the right query, the tool returned the new value, and the model still answered the old one: asked for the number of actors in the changed Sakila copy, both ran `SELECT COUNT(*) FROM actor`, got 140, and answered 200, the number in the public database. The other three are the 2 staff rows of Sakila (twice) and the 9 employees of Northwind.
+- **The Python tool does not always cost the guessed answers.** On the 44 true-or-false questions both Qwen3 models and Mistral Small are worse with the Python tool than without tools (61% to 43%, 75% to 59%, 75% to 64%). Ministral 3 8B is better (68% to 87%). So "a model with a tool loses the answers it would have guessed" holds for three of the four models, not for all.
+- **Ministral 3 8B with generated tools often ends in a request the server refuses.** Of its 360 answers with generated tools, 51 end because the conversation is longer than the model's 16,384 tokens and 18 because the model wrote a tool call with a name that is not a name (text, or `1.0`). A refused request counts as a wrong answer. Over all its 3,132 answers there are 81 such ends, for Mistral Small 9, all with generated tools. Over the same runs Qwen3-8B had 2 and Qwen3-32B none. Without the questions that ended this way in the first run, the picture is the same: Ministral 3 8B (102 questions) 52 right without tools, 58 with generated tools (p = 0.43), 78 with the Python tool (p = 0.0012 against generated tools); Mistral Small (117 questions) 70, 66 (p = 0.57) and 79 (p = 0.024).
+
+Reports: `out/corpus/benchmark-{bench2,aimed1,bench2v1,aimed1v1}-<model>.md`, `out/databases/benchmark-{db1,db1v1}-<model>.md`, `out/corpus/memory-{bench2v1,aimed1v1}-<model>.md` and `out/databases/memory-db1v1-<model>.md`, with `<model>` being `ministral3-8b` or `mistral-small-24b`. Runs: `out/runs/<model>-*`, 215 files and 3,132 answers per model.
+
+Limits. Two models of one more family, with no training. The same 7 libraries and 3 databases, the same questions and the same generated tool sets as for the Qwen3 models. One run for the databases and the memory check. The split by kind of answer and the test without refused requests were made after the first results. Mistral Small and Qwen3-32B have the same counts in two of the tests above (18 and 12, 6 and 27); the questions behind them differ, and the two models disagree on 31 of the 120 answers with the Python tool.
 
 ## Training a small model on the verified tasks
 

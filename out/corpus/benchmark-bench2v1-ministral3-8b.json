@@ -1,0 +1,436 @@
+{
+ "model": "ministral3-8b",
+ "tag": "bench2v1",
+ "tasks": "tasks-v1",
+ "strict": false,
+ "min_tasks": 1,
+ "repositories": [
+  {
+   "package": "dateutil",
+   "repo": "https://github.com/dateutil/dateutil",
+   "questions": 5,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [
+     1
+    ],
+    "tools": [],
+    "python": [
+     3
+    ],
+    "python-ref": [],
+    "python-search": []
+   },
+   "use": {
+    "python": {
+     "called_a_tool": [
+      5
+     ],
+     "right_when_called": [
+      3
+     ],
+     "tool_calls": [
+      7
+     ],
+     "tool_errors": [
+      0
+     ],
+     "repaired_calls": [
+      0
+     ],
+     "ended_with_a_call_as_text": [
+      0
+     ]
+    }
+   }
+  },
+  {
+   "package": "fsspec",
+   "repo": "https://github.com/fsspec/filesystem_spec",
+   "questions": 5,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [],
+    "tools": [],
+    "python": [],
+    "python-ref": [],
+    "python-search": []
+   },
+   "use": {}
+  },
+  {
+   "package": "huggingface_hub",
+   "repo": "https://github.com/huggingface/huggingface_hub",
+   "questions": 1,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [],
+    "tools": [],
+    "python": [],
+    "python-ref": [],
+    "python-search": []
+   },
+   "use": {}
+  },
+  {
+   "package": "mcp",
+   "repo": "https://github.com/modelcontextprotocol/python-sdk",
+   "questions": 4,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [],
+    "tools": [],
+    "python": [],
+    "python-ref": [],
+    "python-search": []
+   },
+   "use": {}
+  },
+  {
+   "package": "more_itertools",
+   "repo": "https://github.com/more-itertools/more-itertools",
+   "questions": 12,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [
+     6
+    ],
+    "tools": [],
+    "python": [
+     9
+    ],
+    "python-ref": [],
+    "python-search": []
+   },
+   "use": {
+    "python": {
+     "called_a_tool": [
+      12
+     ],
+     "right_when_called": [
+      9
+     ],
+     "tool_calls": [
+      66
+     ],
+     "tool_errors": [
+      41
+     ],
+     "repaired_calls": [
+      0
+     ],
+     "ended_with_a_call_as_text": [
+      0
+     ]
+    }
+   }
+  },
+  {
+   "package": "networkx",
+   "repo": "https://github.com/networkx/networkx",
+   "questions": 16,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [
+     6
+    ],
+    "tools": [],
+    "python": [
+     9
+    ],
+    "python-ref": [],
+    "python-search": []
+   },
+   "use": {
+    "python": {
+     "called_a_tool": [
+      16
+     ],
+     "right_when_called": [
+      9
+     ],
+     "tool_calls": [
+      75
+     ],
+     "tool_errors": [
+      28
+     ],
+     "repaired_calls": [
+      0
+     ],
+     "ended_with_a_call_as_text": [
+      0
+     ]
+    }
+   }
+  },
+  {
+   "package": "jinja2",
+   "repo": "https://github.com/pallets/jinja",
+   "questions": 3,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [
+     3
+    ],
+    "tools": [],
+    "python": [
+     3
+    ],
+    "python-ref": [],
+    "python-search": []
+   },
+   "use": {
+    "python": {
+     "called_a_tool": [
+      3
+     ],
+     "right_when_called": [
+      3
+     ],
+     "tool_calls": [
+      6
+     ],
+     "tool_errors": [
+      3
+     ],
+     "repaired_calls": [
+      0
+     ],
+     "ended_with_a_call_as_text": [
+      0
+     ]
+    }
+   }
+  },
+  {
+   "package": "werkzeug",
+   "repo": "https://github.com/pallets/werkzeug",
+   "questions": 9,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [
+     8
+    ],
+    "tools": [],
+    "python": [
+     8
+    ],
+    "python-ref": [],
+    "python-search": []
+   },
+   "use": {
+    "python": {
+     "called_a_tool": [
+      9
+     ],
+     "right_when_called": [
+      8
+     ],
+     "tool_calls": [
+      125
+     ],
+     "tool_errors": [
+      111
+     ],
+     "repaired_calls": [
+      0
+     ],
+     "ended_with_a_call_as_text": [
+      0
+     ]
+    }
+   }
+  },
+  {
+   "package": "pyasn1",
+   "repo": "https://github.com/pyasn1/pyasn1",
+   "questions": 1,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [],
+    "tools": [],
+    "python": [],
+    "python-ref": [],
+    "python-search": []
+   },
+   "use": {}
+  },
+  {
+   "package": "distlib",
+   "repo": "https://github.com/pypa/distlib",
+   "questions": 3,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [],
+    "tools": [],
+    "python": [],
+    "python-ref": [],
+    "python-search": []
+   },
+   "use": {}
+  },
+  {
+   "package": "packaging",
+   "repo": "https://github.com/pypa/packaging",
+   "questions": 23,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [
+     13
+    ],
+    "tools": [],
+    "python": [
+     20
+    ],
+    "python-ref": [],
+    "python-search": []
+   },
+   "use": {
+    "python": {
+     "called_a_tool": [
+      23
+     ],
+     "right_when_called": [
+      20
+     ],
+     "tool_calls": [
+      55
+     ],
+     "tool_errors": [
+      32
+     ],
+     "repaired_calls": [
+      0
+     ],
+     "ended_with_a_call_as_text": [
+      0
+     ]
+    }
+   }
+  },
+  {
+   "package": "attrs",
+   "repo": "https://github.com/python-attrs/attrs",
+   "questions": 1,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [],
+    "tools": [],
+    "python": [],
+    "python-ref": [],
+    "python-search": []
+   },
+   "use": {}
+  },
+  {
+   "package": "jsonschema",
+   "repo": "https://github.com/python-jsonschema/jsonschema",
+   "questions": 1,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [],
+    "tools": [],
+    "python": [],
+    "python-ref": [],
+    "python-search": []
+   },
+   "use": {}
+  },
+  {
+   "package": "pytz",
+   "repo": "https://github.com/stub42/pytz",
+   "questions": 1,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [],
+    "tools": [],
+    "python": [],
+    "python-ref": [],
+    "python-search": []
+   },
+   "use": {}
+  },
+  {
+   "package": "rsa",
+   "repo": "https://github.com/sybrenstuvel/python-rsa",
+   "questions": 12,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [
+     7
+    ],
+    "tools": [],
+    "python": [
+     12
+    ],
+    "python-ref": [],
+    "python-search": []
+   },
+   "use": {
+    "python": {
+     "called_a_tool": [
+      12
+     ],
+     "right_when_called": [
+      12
+     ],
+     "tool_calls": [
+      12
+     ],
+     "tool_errors": [
+      0
+     ],
+     "repaired_calls": [
+      0
+     ],
+     "ended_with_a_call_as_text": [
+      0
+     ]
+    }
+   }
+  }
+ ],
+ "conditions": [
+  "none",
+  "python"
+ ],
+ "by_answer": [
+  {
+   "answer": "true or false",
+   "questions": 33,
+   "none": 22,
+   "python": 30
+  },
+  {
+   "answer": "another value",
+   "questions": 47,
+   "none": 22,
+   "python": 34
+  }
+ ],
+ "pairs": [
+  {
+   "a": "none",
+   "b": "python",
+   "only_a": 4,
+   "only_b": 24,
+   "p": 0.00018
+  }
+ ]
+}
