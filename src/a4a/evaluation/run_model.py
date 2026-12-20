@@ -43,6 +43,10 @@ error and nothing is saved: answers given without a working tool must not be sco
 The same holds when the model server cannot be reached: a question without a reply is not a wrong answer. A request
 the server refuses, such as a conversation that is too long, is saved as a failed question.
 
+--no-template-options leaves the thinking switch out of every request. Every request otherwise carries it
+(`chat_template_kwargs`), which a Qwen3 server needs and most servers ignore; vLLM with Mistral's tokenizer
+refuses such a request, and a refused request counts as a failed question.
+
 --reference FILE adds text under a question: each line is {"id": <exercise id>, "reference": <text>}; an exercise
 without a line, or with no text, is asked as it is. `a4a corpus-benchmark` uses it to give an API reference. The
 file name does not change, so give such runs their own --tag.
@@ -219,8 +223,9 @@ async def solve(ex: dict, args, client: AsyncOpenAI, session: ClientSession | No
     for step in range(args.max_steps):
         tool_choice = None if not offered else "required" if always or (forced and step == 0) else "auto"
         started = time.monotonic()
-        request = dict(model=args.model, messages=messages, temperature=0, max_tokens=4096 if args.thinking else 1024,
-                       extra_body={"chat_template_kwargs": {"enable_thinking": args.thinking}})
+        request = dict(model=args.model, messages=messages, temperature=0, max_tokens=4096 if args.thinking else 1024)
+        if not getattr(args, "no_template_options", False):
+            request["extra_body"] = {"chat_template_kwargs": {"enable_thinking": args.thinking}}
         if offered:
             request |= dict(tools=offered, tool_choice=tool_choice)
         response = await client.chat.completions.create(**request)
@@ -332,6 +337,8 @@ def main() -> None:
     parser.add_argument("--limit", type=int, help="only the first N exercises (for a smoke test)")
     parser.add_argument("--horizon", choices=("short", "long"), help="only exercises of this horizon")
     parser.add_argument("--thinking", action="store_true", help="let Qwen3-style models think before answering")
+    parser.add_argument("--no-template-options", action="store_true",
+                        help="send no chat-template options (the thinking switch): a server with Mistral's tokenizer refuses a request that has them")
     parser.add_argument("--topic", help=f"what the exercises are about, for the instruction to the model; default: {TOPIC!r}")
     parser.add_argument("--remind", action="store_true", help="if the final message is not a JSON value, ask once more for only the value")
     parser.add_argument("--repair-calls", action="store_true", help="run a tool call that the model wrote as text, instead of taking it as the answer")

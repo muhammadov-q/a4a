@@ -66,7 +66,7 @@ def run_database(database: dict, args, env: dict) -> None:
         for way, k in wanted:
             command = [sys.executable, "-m", "a4a.cli", "run-model", str(database["path"]), "--mode", "none" if way == "none" else "tools",
                        "--base-url", args.base_url, "--model", args.model, "--topic", f"the SQLite database {database['package']} ({database['candidate']['what']})", "--remind",
-                       "--tag", run_tag(args.tag, database["stem"], way, k)]
+                       "--tag", run_tag(args.tag, database["stem"], way, k), *(["--no-template-options"] if args.no_template_options else [])]
             if way == "sql":
                 command += ["--repair-calls", "--plain-text", *(["--no-repeat"] if args.no_repeat else []), "--", *server]
             done = subprocess.run(command, env=env, cwd=REPO_ROOT, capture_output=True, text=True)
@@ -89,6 +89,7 @@ def main() -> None:
     parser.add_argument("--variant", type=int, help="serve the database of `a4a db-variant --seed N` to the SQL tool")
     parser.add_argument("--report-only", action="store_true", help="only build the report from the saved runs")
     parser.add_argument("--no-repeat", action="store_true", help="do not run a call that is the same as an earlier one of the run (run-model --no-repeat)")
+    parser.add_argument("--no-template-options", action="store_true", help="send no chat-template options, for a server with Mistral's tokenizer (run-model --no-template-options)")
     args = parser.parse_args()
     found = databases(args.min_tasks, args.tasks, args.variant)
     if args.variant is not None and args.tasks == "tasks":

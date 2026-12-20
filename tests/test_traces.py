@@ -239,6 +239,15 @@ def solve(replies, tool_choice="auto", mode="tools"):
     return result, endpoint
 
 
+def test_the_thinking_switch_is_sent_unless_the_server_refuses_template_options():
+    _, endpoint = solve([completion(content="42")], mode="none")
+    assert endpoint.requests[0]["extra_body"] == {"chat_template_kwargs": {"enable_thinking": False}}
+    args = Namespace(mode="none", model="m", thinking=False, tag=None, tool_choice="auto", max_steps=4, no_template_options=True)
+    plain = Endpoint([completion(content="42")])
+    assert asyncio.run(run_model.solve(EXERCISE, args, plain, None, []))["passed"]
+    assert "extra_body" not in plain.requests[0]
+
+
 def test_a_run_saves_every_request_with_its_tokens():
     result, _ = solve([completion(calls=[("add", {"x": 41})]), completion(content="42")])
     assert result["passed"] and result["tokens"] == 214
