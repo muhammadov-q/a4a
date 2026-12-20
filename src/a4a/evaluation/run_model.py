@@ -40,6 +40,8 @@ is made under the same instruction as a fresh run. `a4a train-recovery` uses it.
 
 If the tool server ends during a run (the Python tool does so when its sandbox is gone), the run stops with an
 error and nothing is saved: answers given without a working tool must not be scored.
+The same holds when the model server cannot be reached: a question without a reply is not a wrong answer. A request
+the server refuses, such as a conversation that is too long, is saved as a failed question.
 
 --reference FILE adds text under a question: each line is {"id": <exercise id>, "reference": <text>}; an exercise
 without a line, or with no text, is asked as it is. `a4a corpus-benchmark` uses it to give an API reference. The
@@ -61,7 +63,7 @@ import anyio
 from mcp import ClientSession, McpError, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from mcp.types import CONNECTION_CLOSED
-from openai import AsyncOpenAI
+from openai import APIConnectionError, AsyncOpenAI
 
 from a4a.evaluation.exercise_check import check
 from a4a.evaluation.reference_calls import output_value
@@ -180,6 +182,10 @@ def parse_answer(text: str):
 
 class ToolServerLost(RuntimeError):
     """The tool server is gone. Its error must not reach the model as a tool error: the run would be scored without a working tool."""
+
+
+class ModelServerLost(RuntimeError):
+    """The model server cannot be reached. Saved as a failed question, this would be scored as a wrong answer of the model."""
 
 
 def server_lost(error: Exception) -> bool:
@@ -305,7 +311,9 @@ async def run(exercises: list[dict], args) -> list[dict]:
                     return await solve(ex, args, client, session, tools)
                 except ToolServerLost:
                     raise
-                except Exception as e:  # noqa: BLE001  (record endpoint failures instead of stopping the run)
+                except APIConnectionError as e:
+                    raise ModelServerLost(f"the model server could not be reached ({e}); nothing is saved") from e
+                except Exception as e:  # noqa: BLE001  (record a request the server refused, such as one that is too long, instead of stopping the run)
                     return {"id": ex["id"], "kind": ex["kind"], "horizon": ex["horizon"], "mode": args.mode,
                             "model": args.model, "passed": False, "finish": f"error: {e!r}"[:300]}
 
@@ -354,7 +362,7 @@ def main() -> None:
                  and (not args.start or ex["id"] in args.start_messages)][: args.limit]
     try:
         results = asyncio.run(run(exercises, args))
-    except* ToolServerLost as lost:  # the client's task group wraps it
+    except* (ToolServerLost, ModelServerLost) as lost:  # the client's task group wraps it
         sys.exit(str(lost.exceptions[0]))
     forced = f"force-{args.tool_choice}" if args.tool_choice != "auto" else None
     shown = f"examples{args.n_examples}" if args.examples else None
