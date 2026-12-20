@@ -86,6 +86,28 @@ The server answers as `qwen3-1.7b` (the model before training) and as `qwen3-1.7
 
 For the folds of `a4a train-data --folds 3`, train one adapter per fold and serve them together, up to four (`--max-loras 4`): `ADAPTERS="qwen3-1.7b-sft1=<path> qwen3-1.7b-sft1-f2=<path> qwen3-1.7b-sft1-f3=<path>"`. The `gratis` account allows two RTX 4090 jobs at once, so one server and one training job can run side by side; more training jobs wait in the queue.
 
+### A student of another model family
+
+The scripts take any chat model that vLLM serves with tool calling: `MODEL` and `NAME` for both jobs, `PARSER` for vLLM's tool-call parser (default `hermes`, which Qwen3 uses). `train_sft.py` reads the token the model stops at from the model's generation settings.
+
+Phi-4-mini needs two files more, both in `cluster/`:
+
+- `phi4_mini_tools.jinja`, a chat template in the format of the model card. The model's own template leaves out the tool list and the tool calls, so a student trained with it would learn empty turns. Training and serving get the same file.
+- `phi4_mini_parser.py`, a parser for the calls the model writes, `<|tool_call|>[{"name": ..., "arguments": {...}}]<|/tool_call|>`. vLLM's own parser for this model (`phi4_mini_json`) reads `functools[...]` and ends a call at the first `]`, which Python code and SQL contain.
+
+```sh
+scp cluster/phi4_mini_tools.jinja cluster/phi4_mini_functools.jinja cluster/phi4_mini_parser.py <your UBELIX login>:a4a/
+python train_sft.py --check --data <data> --out x --model microsoft/Phi-4-mini-instruct --chat-template phi4_mini_tools.jinja
+sbatch --export=ALL,DATA=<data>,OUT=<adapters>/phi4-mini-sft1,MODEL=microsoft/Phi-4-mini-instruct,EXTRA="--chat-template $HOME/a4a/phi4_mini_tools.jinja" train_sft.sbatch
+sbatch --export=ALL,PORT=8006,MODEL=microsoft/Phi-4-mini-instruct,NAME=phi4-mini,PARSER=phi4_mini_native,PLUGIN=$HOME/a4a/phi4_mini_parser.py,TEMPLATE=$HOME/a4a/phi4_mini_tools.jinja,ADAPTERS="phi4-mini-sft1=<adapters>/phi4-mini-sft1" serve_student.sbatch
+```
+
+The untrained Phi-4-mini makes no tool call in the format of its model card with our prompts, so it is also scored in the format vLLM ships for it: `phi4_mini_functools.jinja` is vLLM's template `examples/tool_chat_template_phi4_mini.jinja` at tag v0.32.0, unchanged (Apache License 2.0), and the parser `phi4_mini_functools` of the same file reads its calls. The adapters are not served this way: they were trained in the other format.
+
+```sh
+sbatch --export=ALL,PORT=8007,MODEL=microsoft/Phi-4-mini-instruct,NAME=phi4-mini-functools,PARSER=phi4_mini_functools,PLUGIN=$HOME/a4a/phi4_mini_parser.py,TEMPLATE=$HOME/a4a/phi4_mini_functools.jinja serve_student.sbatch
+```
+
 ## Several steps in one GPU job
 
 When the queue is long, `phases.sbatch` keeps one GPU and runs steps in turn, so the queue is waited for once. The steps are the lines of `~/a4a/phases/<tag>.queue`, which can be added while the job runs: `serve <command>` runs a server until `~/a4a/phases/<tag>.stop` appears, `run <command>` runs to its end, and `end` ends the job. The job scripts above work as commands, for example `serve bash $HOME/vllm/serve_qwen3_32b.sbatch`. It asks for one H100 on `gratis` for up to 10 hours; for a preemptable H100 add `--partition=gpu-invest --qos=job_gpu_preemptable`. The main README, "How many questions per table does the student need?", shows a full run.

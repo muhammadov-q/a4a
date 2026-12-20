@@ -1,13 +1,18 @@
 """LoRA fine-tuning of a small chat model on the examples of `a4a train-data`, on one GPU.
 
     python train_sft.py --data train.jsonl --model Qwen/Qwen3-1.7B --out adapters/sft1 [--epochs 2] [--lr 2e-4] [--rank 16]
+    python train_sft.py --data train.jsonl --model microsoft/Phi-4-mini-instruct --chat-template phi4_mini_tools.jinja --out ...
 
 Every example is one step of a teacher's run: the conversation so far with its tool list, and the next assistant
 message. The prompt is rendered the way vLLM renders it when the student is tested: the model's own chat
 template, thinking off, tool-call arguments as objects, and the start of the assistant turn added. The target
-is that turn as the template writes it, up to and including <|im_end|>. Prompt and target are tokenized apart,
+is that turn as the template writes it, up to and including the token the model stops at (<|im_end|> for Qwen3,
+<|end|> for Phi-4-mini; read from the model's generation settings). Prompt and target are tokenized apart,
 as at test time, where the server tokenizes the prompt and the model writes the rest. The loss is on the target
 only, averaged over the target tokens of each optimizer step.
+
+A model whose own template leaves out the tool list and the tool calls (Phi-4-mini) needs --chat-template with
+the file that `vllm serve --chat-template` gets, so training and testing see the same text.
 
 Writes the adapter (`save_pretrained`, which vLLM serves with --lora-modules) and train_log.json: arguments,
 versions, the SHA-256 of the data, examples left out, and the loss of every step.
@@ -27,7 +32,7 @@ import peft
 import torch
 import transformers
 from peft import LoraConfig, get_peft_model
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig
 
 
 def with_objects(messages: list[dict]) -> list[dict]:
@@ -40,16 +45,31 @@ def with_objects(messages: list[dict]) -> list[dict]:
     return found
 
 
-def encode(example: dict, tokenizer) -> tuple[list[int], list[int]] | str:
+def stop_tokens(model: str, tokenizer) -> list[str]:
+    """The tokens the model stops at: those of its generation settings, or the tokenizer's end token."""
+    try:
+        ids = GenerationConfig.from_pretrained(model).eos_token_id
+    except OSError:
+        ids = None
+    ids = ids if isinstance(ids, list) else [] if ids is None else [ids]
+    return tokenizer.convert_ids_to_tokens(ids) or [tokenizer.eos_token]
+
+
+def encode(example: dict, tokenizer, stops: list[str]) -> tuple[list[int], list[int]] | str:
     """Token ids and labels (-100 on the prompt), or why the example cannot be used."""
     messages, tools = with_objects(example["messages"]), example["tools"] or None
     prompt = tokenizer.apply_chat_template(messages, tools=tools, add_generation_prompt=True, tokenize=False, enable_thinking=False)
     full = tokenizer.apply_chat_template([*messages, *with_objects([example["target"]])], tools=tools, tokenize=False, enable_thinking=False)
     if not full.startswith(prompt):
         return "the template renders the history differently once the target is added"
-    target = full[len(prompt):].rstrip("\n")  # the model stops at <|im_end|>; the newline after it is the next turn's
-    if not target.endswith("<|im_end|>"):
+    rest = full[len(prompt):]
+    ends = [rest.index(stop) + len(stop) for stop in stops if stop in rest]
+    if not ends:
         return "the target does not end the turn"
+    target = rest[:min(ends)]  # the model stops there; what the template writes after it is the next turn's
+    # Phi-4-mini's own template writes an assistant turn without its tool calls, which would teach an empty turn
+    if any(call["function"]["name"] not in target for call in example["target"].get("tool_calls") or []):
+        return "the template does not write the tool call"
     prompt_ids = tokenizer(prompt, add_special_tokens=False)["input_ids"]
     target_ids = tokenizer(target, add_special_tokens=False)["input_ids"]
     return prompt_ids + target_ids, [-100] * len(prompt_ids) + target_ids
@@ -67,6 +87,7 @@ def main() -> None:
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--model", default="Qwen/Qwen3-1.7B")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--chat-template", type=Path, help="a chat template file in place of the model's own, the one vLLM serves the model with")
     parser.add_argument("--epochs", type=int, default=2)
     parser.add_argument("--lr", type=float, default=2e-4)
     parser.add_argument("--rank", type=int, default=16)
@@ -81,10 +102,13 @@ def main() -> None:
     torch.manual_seed(args.seed)
     started = time.time()
     tokenizer = AutoTokenizer.from_pretrained(args.model)
+    if args.chat_template:
+        tokenizer.chat_template = args.chat_template.read_text(encoding="utf-8")
+    stops = stop_tokens(args.model, tokenizer)
     raw = [json.loads(line) for line in args.data.read_text(encoding="utf-8").splitlines()]
     examples, left_out = [], {}
     for example in raw:
-        encoded = encode(example, tokenizer)
+        encoded = encode(example, tokenizer, stops)
         if isinstance(encoded, str) or len(encoded[0]) > args.max_tokens:
             why = encoded if isinstance(encoded, str) else f"longer than {args.max_tokens} tokens"
             left_out[why] = left_out.get(why, 0) + 1
@@ -92,6 +116,8 @@ def main() -> None:
         examples.append(encoded)
     print(f"{len(examples)} of {len(raw)} examples; left out: {left_out or 'none'}", flush=True)
     targets = [sum(label != -100 for label in labels) for _, labels in examples]
+    if not examples:
+        raise SystemExit("no example can be used with this model and template")
     if args.check:
         lengths = sorted(len(ids) for ids, _ in examples)
         print(f"tokens per example: median {lengths[len(lengths) // 2]}, longest {lengths[-1]}; target tokens in all: {sum(targets):,}")

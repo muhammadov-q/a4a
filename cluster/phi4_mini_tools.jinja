@@ -1,0 +1,34 @@
+{#- Phi-4-mini with tools, in the format of its model card: the tool list in the system turn between <|tool|> and
+    <|/tool|>, a call as <|tool_call|>[{"name": ..., "arguments": {...}}]<|/tool_call|>, a result as a <|tool|> turn.
+    The model's own template leaves out the tool list and the calls. vLLM (--chat-template) and train_sft.py
+    (--chat-template) get this file, so training and testing see the same text. -#}
+{%- set ns = namespace(system='') -%}
+{%- if messages and messages[0]['role'] == 'system' -%}
+    {%- set ns.system = messages[0]['content'] -%}
+    {%- set messages = messages[1:] -%}
+{%- endif -%}
+{%- if ns.system or tools -%}
+    {{- '<|system|>' + ns.system -}}
+    {%- if tools -%}
+        {{- '<|tool|>' + (tools | map(attribute='function') | list | tojson) + '<|/tool|>' -}}
+    {%- endif -%}
+    {{- '<|end|>' -}}
+{%- endif -%}
+{%- for message in messages -%}
+    {{- '<|' + message['role'] + '|>' + (message['content'] or '') -}}
+    {%- if message['role'] == 'assistant' and message['tool_calls'] -%}
+        {{- '<|tool_call|>[' -}}
+        {%- for call in message['tool_calls'] -%}
+            {%- set arguments = call['function']['arguments'] -%}
+            {{- '{"name": ' + (call['function']['name'] | tojson) + ', "arguments": ' + (arguments if arguments is string else arguments | tojson) + '}' -}}
+            {{- ', ' if not loop.last -}}
+        {%- endfor -%}
+        {{- ']<|/tool_call|>' -}}
+    {%- endif -%}
+    {{- '<|end|>' -}}
+{%- endfor -%}
+{%- if add_generation_prompt -%}
+    {{- '<|assistant|>' -}}
+{%- else -%}
+    {{- eos_token -}}
+{%- endif -%}

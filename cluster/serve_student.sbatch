@@ -4,6 +4,10 @@
 #   cd ~/a4a && sbatch --export=ALL,PORT=8004 serve_student.sbatch
 #   sbatch --export=ALL,PORT=8004,ADAPTERS="qwen3-1.7b-sft1=/storage/scratch/users/$USER/a4a/adapters/qwen3-1.7b-sft1" serve_student.sbatch
 # Several adapters: ADAPTERS="name1=path1 name2=path2"; MAX_LORAS (default 4) is how many one batch may mix.
+# Another model family: MODEL, NAME, PARSER (vLLM's tool-call parser, default hermes), PLUGIN (a file with a parser
+# of our own) and, if the model's own chat template leaves out the tools, TEMPLATE (the file train_sft.py got
+# with --chat-template). Phi-4-mini needs all of them:
+#   sbatch --export=ALL,PORT=8006,MODEL=microsoft/Phi-4-mini-instruct,NAME=phi4-mini,PARSER=phi4_mini_native,PLUGIN=$HOME/a4a/phi4_mini_parser.py,TEMPLATE=$HOME/a4a/phi4_mini_tools.jinja serve_student.sbatch
 #SBATCH --job-name=vllm-student
 #SBATCH --account=gratis
 #SBATCH --qos=job_gratis
@@ -27,11 +31,18 @@ LORA=()
 if [ -n "${ADAPTERS:-}" ]; then
   LORA=(--enable-lora --max-loras "${MAX_LORAS:-4}" --max-lora-rank 64 --lora-modules $ADAPTERS)  # unquoted: one name=path per word
 fi
+FORMAT=()
+if [ -n "${TEMPLATE:-}" ]; then
+  FORMAT+=(--chat-template "$TEMPLATE")
+fi
+if [ -n "${PLUGIN:-}" ]; then
+  FORMAT+=(--tool-parser-plugin "$PLUGIN")
+fi
 exec vllm serve "${MODEL:-Qwen/Qwen3-1.7B}" \
   --served-model-name "${NAME:-qwen3-1.7b}" \
   --host 0.0.0.0 --port "$PORT" \
   --api-key "$(cat "$HOME/.vllm_api_key")" \
   --max-model-len 16384 \
   --gpu-memory-utilization 0.9 \
-  --enable-auto-tool-choice --tool-call-parser hermes \
-  "${LORA[@]}"
+  --enable-auto-tool-choice --tool-call-parser "${PARSER:-hermes}" \
+  "${FORMAT[@]}" "${LORA[@]}"
