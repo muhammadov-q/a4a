@@ -50,6 +50,26 @@ ToolGym's pipeline needs one model that writes text and also calls tools. `serve
 
 The free H100 quota is shared by everyone on `gratis`. When it's full, `squeue` shows the reason `QOSGrpGRES` and the job waits. The top of the script shows two ways out: the preemptable partition (free, started within a minute on 11 November 2026, but it can be stopped at any time), or the 8B model on an RTX 4090.
 
+## A model of a second family
+
+`serve_mistral.sbatch` serves a Mistral model, so that the questions the Qwen3 models answered can be scored by another family: Ministral 3 8B Instruct by default, Mistral Small 3.2 (24B) with the settings named at the top of the script. It uses Mistral's own tokenizer and tool-call format, as the model cards say, so only three files are downloaded:
+
+```sh
+HF_HOME=/storage/scratch/users/$USER/hf uvx --from huggingface_hub hf download mistralai/Ministral-3-8B-Instruct-2512-BF16 params.json consolidated.safetensors tekken.json
+uv pip install --python ~/envs/vllm/bin/python --no-deps --target ~/envs/mistral-common-1.12.0 mistral_common==1.12.0
+```
+
+Two things differ from the Qwen3 servers:
+
+- **mistral_common 1.12.0 goes in front of the environment.** vLLM 0.32.0 builds the grammar of a tool call with a call that mistral_common 1.13 no longer accepts, so with 1.13 every request with tools fails (`get_lark_from_jinja() missing 1 required positional argument`). The script sets `PYTHONPATH`; the environment itself stays as it is.
+- **The harness needs `--no-template-options`** (`run-model`, `corpus-benchmark`, `db-benchmark`). With Mistral's tokenizer, vLLM refuses a request that carries the thinking switch, and a refused request counts as a failed question.
+
+On an RTX 4090 the 8B model in BF16 leaves room for 18,192 tokens of KV cache, about one full-length request, and a benchmark with three runs at once takes hours. An A100 (80 GB) holds 424,144 tokens. The gratis account gets no A100, the preemptable queue does:
+
+```sh
+sbatch --partition=gpu-invest --qos=job_gpu_preemptable --gres=gpu:a100:1 --export=ALL,PORT=8012 serve_mistral.sbatch
+```
+
 ## Good to know
 
 - `sbatch` refuses `--mem` without `--nodes`.

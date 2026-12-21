@@ -243,6 +243,8 @@ def run_repository(repo: dict, candidate: dict, args, env: dict) -> None:
                 command += ["--reference", str(reference_file(repo["stem"], args.tasks, condition))]
             if args.no_repeat and condition != "none":
                 command += ["--no-repeat"]
+            if args.no_template_options:
+                command += ["--no-template-options"]
             done = subprocess.run(command + (["--", *servers[condition]] if servers[condition] else []), env=env, cwd=REPO_ROOT, capture_output=True, text=True)
             if done.returncode != 0:
                 print(f"{repo['package']}: {condition} run {run} failed: {done.stderr.strip()[-300:]}", flush=True)
@@ -271,6 +273,7 @@ def main() -> None:
     parser.add_argument("--max-tools", type=int, default=60)
     parser.add_argument("--strict", action="store_true", help="without --repair-calls and --plain-text, as in the first runs")
     parser.add_argument("--no-repeat", action="store_true", help="do not run a call that is the same as an earlier one of the run (run-model --no-repeat)")
+    parser.add_argument("--no-template-options", action="store_true", help="send no chat-template options, for a server with Mistral's tokenizer (run-model --no-template-options)")
     parser.add_argument("--report-only", action="store_true", help="only build the report from the saved runs")
     args = parser.parse_args()
     repos = repositories(args.min_tasks, args.tasks)

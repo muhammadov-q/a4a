@@ -1,0 +1,114 @@
+{
+ "model": "ministral3-8b",
+ "tasks": "tasks-v1",
+ "original": "db1",
+ "variant": "db1v1",
+ "conditions": {
+  "none": {
+   "rows": [
+    {
+     "source": "chinook",
+     "changed": 28,
+     "right_before": 0,
+     "right_after": 1,
+     "old_answer": 0,
+     "only_before": 0,
+     "only_after": 1,
+     "same": 11,
+     "same_right_before": 2,
+     "same_right_after": 2
+    },
+    {
+     "source": "northwind",
+     "changed": 25,
+     "right_before": 2,
+     "right_after": 0,
+     "old_answer": 2,
+     "only_before": 2,
+     "only_after": 0,
+     "same": 14,
+     "same_right_before": 2,
+     "same_right_after": 2
+    },
+    {
+     "source": "sakila",
+     "changed": 29,
+     "right_before": 2,
+     "right_after": 0,
+     "old_answer": 2,
+     "only_before": 2,
+     "only_after": 0,
+     "same": 9,
+     "same_right_before": 1,
+     "same_right_after": 1
+    }
+   ],
+   "total": {
+    "changed": 82,
+    "right_before": 4,
+    "right_after": 1,
+    "old_answer": 4,
+    "only_before": 4,
+    "only_after": 1,
+    "same": 34,
+    "same_right_before": 5,
+    "same_right_after": 5,
+    "p": 0.38
+   },
+   "missing": []
+  },
+  "sql": {
+   "rows": [
+    {
+     "source": "chinook",
+     "changed": 28,
+     "right_before": 23,
+     "right_after": 23,
+     "old_answer": 0,
+     "only_before": 0,
+     "only_after": 0,
+     "same": 11,
+     "same_right_before": 11,
+     "same_right_after": 11
+    },
+    {
+     "source": "northwind",
+     "changed": 25,
+     "right_before": 18,
+     "right_after": 21,
+     "old_answer": 0,
+     "only_before": 0,
+     "only_after": 3,
+     "same": 14,
+     "same_right_before": 12,
+     "same_right_after": 12
+    },
+    {
+     "source": "sakila",
+     "changed": 29,
+     "right_before": 21,
+     "right_after": 18,
+     "old_answer": 1,
+     "only_before": 4,
+     "only_after": 1,
+     "same": 9,
+     "same_right_before": 6,
+     "same_right_after": 6
+    }
+   ],
+   "total": {
+    "changed": 82,
+    "right_before": 62,
+    "right_after": 62,
+    "old_answer": 1,
+    "only_before": 4,
+    "only_after": 4,
+    "same": 34,
+    "same_right_before": 29,
+    "same_right_after": 29,
+    "p": 1.0
+   },
+   "missing": []
+  }
+ }
+}

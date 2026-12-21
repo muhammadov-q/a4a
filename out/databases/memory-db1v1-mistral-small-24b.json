@@ -1,0 +1,114 @@
+{
+ "model": "mistral-small-24b",
+ "tasks": "tasks-v1",
+ "original": "db1",
+ "variant": "db1v1",
+ "conditions": {
+  "none": {
+   "rows": [
+    {
+     "source": "chinook",
+     "changed": 28,
+     "right_before": 6,
+     "right_after": 0,
+     "old_answer": 6,
+     "only_before": 6,
+     "only_after": 0,
+     "same": 11,
+     "same_right_before": 2,
+     "same_right_after": 2
+    },
+    {
+     "source": "northwind",
+     "changed": 25,
+     "right_before": 5,
+     "right_after": 1,
+     "old_answer": 5,
+     "only_before": 5,
+     "only_after": 1,
+     "same": 14,
+     "same_right_before": 5,
+     "same_right_after": 5
+    },
+    {
+     "source": "sakila",
+     "changed": 29,
+     "right_before": 10,
+     "right_after": 0,
+     "old_answer": 10,
+     "only_before": 10,
+     "only_after": 0,
+     "same": 9,
+     "same_right_before": 4,
+     "same_right_after": 4
+    }
+   ],
+   "total": {
+    "changed": 82,
+    "right_before": 21,
+    "right_after": 1,
+    "old_answer": 21,
+    "only_before": 21,
+    "only_after": 1,
+    "same": 34,
+    "same_right_before": 11,
+    "same_right_after": 11,
+    "p": 1.1e-05
+   },
+   "missing": []
+  },
+  "sql": {
+   "rows": [
+    {
+     "source": "chinook",
+     "changed": 28,
+     "right_before": 25,
+     "right_after": 25,
+     "old_answer": 0,
+     "only_before": 1,
+     "only_after": 1,
+     "same": 11,
+     "same_right_before": 10,
+     "same_right_after": 10
+    },
+    {
+     "source": "northwind",
+     "changed": 25,
+     "right_before": 25,
+     "right_after": 24,
+     "old_answer": 1,
+     "only_before": 1,
+     "only_after": 0,
+     "same": 14,
+     "same_right_before": 14,
+     "same_right_after": 14
+    },
+    {
+     "source": "sakila",
+     "changed": 29,
+     "right_before": 28,
+     "right_after": 23,
+     "old_answer": 3,
+     "only_before": 5,
+     "only_after": 0,
+     "same": 9,
+     "same_right_before": 8,
+     "same_right_after": 8
+    }
+   ],
+   "total": {
+    "changed": 82,
+    "right_before": 78,
+    "right_after": 72,
+    "old_answer": 4,
+    "only_before": 7,
+    "only_after": 1,
+    "same": 34,
+    "same_right_before": 32,
+    "same_right_after": 32,
+    "p": 0.07
+   },
+   "missing": []
+  }
+ }
+}

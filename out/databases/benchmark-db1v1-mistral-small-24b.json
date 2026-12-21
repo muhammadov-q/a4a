@@ -1,0 +1,145 @@
+{
+ "model": "mistral-small-24b",
+ "tag": "db1v1",
+ "min_tasks": 5,
+ "repositories": [
+  {
+   "package": "chinook",
+   "repo": "https://github.com/lerocha/chinook-database",
+   "questions": 39,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [
+     2
+    ],
+    "sql": [
+     35
+    ]
+   },
+   "use": {
+    "sql": {
+     "called_a_tool": [
+      39
+     ],
+     "right_when_called": [
+      35
+     ],
+     "tool_calls": [
+      45
+     ],
+     "tool_errors": [
+      6
+     ],
+     "repaired_calls": [
+      0
+     ],
+     "ended_with_a_call_as_text": [
+      0
+     ]
+    }
+   }
+  },
+  {
+   "package": "northwind",
+   "repo": "https://github.com/jpwhite3/northwind-SQLite3",
+   "questions": 39,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [
+     6
+    ],
+    "sql": [
+     38
+    ]
+   },
+   "use": {
+    "sql": {
+     "called_a_tool": [
+      39
+     ],
+     "right_when_called": [
+      38
+     ],
+     "tool_calls": [
+      44
+     ],
+     "tool_errors": [
+      4
+     ],
+     "repaired_calls": [
+      0
+     ],
+     "ended_with_a_call_as_text": [
+      0
+     ]
+    }
+   }
+  },
+  {
+   "package": "sakila",
+   "repo": "https://github.com/jOOQ/sakila",
+   "questions": 38,
+   "tools_picked": null,
+   "tools_accepted": null,
+   "right": {
+    "none": [
+     4
+    ],
+    "sql": [
+     31
+    ]
+   },
+   "use": {
+    "sql": {
+     "called_a_tool": [
+      38
+     ],
+     "right_when_called": [
+      31
+     ],
+     "tool_calls": [
+      40
+     ],
+     "tool_errors": [
+      3
+     ],
+     "repaired_calls": [
+      0
+     ],
+     "ended_with_a_call_as_text": [
+      0
+     ]
+    }
+   }
+  }
+ ],
+ "conditions": [
+  "none",
+  "sql"
+ ],
+ "by_answer": [
+  {
+   "answer": "true or false",
+   "questions": 0,
+   "none": 0,
+   "sql": 0
+  },
+  {
+   "answer": "another value",
+   "questions": 116,
+   "none": 12,
+   "sql": 104
+  }
+ ],
+ "pairs": [
+  {
+   "a": "none",
+   "b": "sql",
+   "only_a": 1,
+   "only_b": 93,
+   "p": 9.6e-27
+  }
+ ]
+}
